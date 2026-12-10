@@ -34,17 +34,26 @@ hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
 .actions{display:flex;gap:8px;margin-top:26px;justify-content:center;flex-wrap:wrap}
 .foot{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:500 12px "JetBrains Mono",monospace;color:var(--ink3)}
 .foot a{color:inherit}
-.app{display:flex;gap:16px;align-items:center;margin-top:22px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px -12px rgba(22,23,26,.12);text-decoration:none;color:inherit;transition:.18s}
-.app:hover{transform:translateY(-2px);border-color:#d3cec1;box-shadow:0 24px 48px -20px rgba(22,23,26,.22)}
-.app svg{width:34px;height:34px;flex:none;fill:var(--ink)}
-.app b{display:block;font-size:16.5px;letter-spacing:-.015em}.app small{display:block;color:var(--ink2);font-size:14px;line-height:1.45}
-.app .go{margin-left:auto;flex:none;height:38px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--paper);font:600 14px Inter;display:flex;align-items:center}
-.app:hover .go{background:var(--bay)}
+.app{display:flex;gap:18px;align-items:center;margin-top:26px;max-width:760px;padding:20px 22px;background:var(--ink);color:var(--paper)!important;border:1px solid var(--ink);border-radius:14px;box-shadow:0 8px 24px -12px rgba(22,23,26,.12);text-decoration:none;color:inherit;transition:.18s}
+.app:hover{transform:translateY(-2px);box-shadow:0 24px 48px -20px rgba(22,23,26,.22)}
+.app svg{width:38px;height:38px;flex:none;fill:var(--paper)}
+.app b{display:block;font-size:19px;letter-spacing:-.02em}.app small{display:block;color:#b4b6bc;font-size:14px;line-height:1.45}
+.app .go{margin-left:auto;flex:none;height:44px;padding:0 20px;border-radius:999px;background:var(--bay);color:#fff;font:700 15px Inter;display:flex;align-items:center;box-shadow:0 0 0 4px rgba(35,87,255,.25)}
+.app:hover .go{background:#fff;color:var(--ink)}
+.app .live{color:#4fd69c!important}
+.or{margin-top:14px;font:500 12.5px "JetBrains Mono",monospace;color:var(--ink3)}
+@media(max-width:700px){.app{flex-wrap:wrap}.app .go{margin-left:0}}
 .app .live{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--carmel);text-transform:uppercase;margin-bottom:2px}
 </style></head><body><div class="wrap">
 <div class="nav"><a href="./">← agentlint</a><span>receipt mode · runs locally</span></div>
 <h1>Your CLAUDE.md has a <s>personality</s> receipt.</h1>
 <p class="lede">Paste your agent instructions. We itemize what they cost you per year, line by line. "Follow best practices" is not free. Nothing leaves your browser.</p>
+<a class="app" id="app" href="https://agentlint-app.alexmorgan.workers.dev">
+      <svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+      <div><div class="live">● GitHub App · free</div><b id="appt">Scan your repo with the GitHub App</b><small id="apps">Two clicks. Every PR gets a check with a score, notes on the exact lines and its own receipt. Nothing stored.</small></div>
+      <span class="go">Connect →</span>
+    </a>
+<p class="or">or paste a file below, nothing leaves your browser ↓</p>
 <div class="g">
   <div>
     <textarea id="t" spellcheck="false" placeholder="# CLAUDE.md&#10;paste the whole thing. we've seen worse. probably."></textarea>
@@ -57,11 +66,6 @@ hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
       <label>requests/day <input id="r" type="number" value="300" min="1" style="width:90px"></label>
       <button class="btn g2" id="ex">load a cursed example</button>
     </div>
-    <a class="app" id="app" href="https://agentlint-app.alexmorgan.workers.dev">
-      <svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
-      <div><div class="live">● GitHub App · free</div><b id="appt">Scan your repo with the GitHub App</b><small id="apps">Two clicks. Every PR gets a check with a score, notes on the exact lines and its own receipt. Nothing stored.</small></div>
-      <span class="go">Connect →</span>
-    </a>
   </div>
   <div>
     <div class="rc" id="rc"><div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div></div>
