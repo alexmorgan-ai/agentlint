@@ -55,7 +55,9 @@ hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
 .files button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 12.5px "JetBrains Mono",monospace;cursor:pointer}
 .files button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .msg{margin-top:10px;font:500 13px "JetBrains Mono",monospace;color:var(--ink2)}
-</style></head><body><div class="wrap">
+</style><script async src="https://www.googletagmanager.com/gtag/js?id=G-3YM2L3JCMT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-3YM2L3JCMT",{linker:{domains:["alexmorgan-ai.github.io","agentlint.alexmorgan.workers.dev","agentlint-app.alexmorgan.workers.dev","factory.alexmorgan.workers.dev"]}});</script>
+</head><body><div class="wrap">
 <div class="nav"><a href="./">← agentlint</a><span>receipt mode · runs locally</span></div>
 <h1>Your CLAUDE.md has a <s>personality</s> receipt.</h1>
 <p class="lede">Paste your agent instructions. We itemize what they cost you per year, line by line. "Follow best practices" is not free. Nothing leaves your browser.</p>
@@ -181,6 +183,7 @@ function fromHash() {
     META = { f: String(j.f || "CLAUDE.md").slice(0, 60), repo: j.r ? String(j.r).slice(0, 80) : "", sha: j.c ? String(j.c).replace(/[^0-9a-f]/gi, "").slice(0, 40) : "", d: j.d ? String(j.d).slice(0, 10) : "" };
     $("t").placeholder = `receipt for ${META.f}${META.repo ? " in " + META.repo : ""} from your GitHub check.\npaste the file here to dig into it line by line.`;
     const h = document.querySelector("h1"); if (h && META.repo) h.innerHTML = `${META.repo.split("/").pop()}'s ${META.f} has a receipt.`;
+    window.gtag&&gtag("event","receipt_from_check",{});
     render();
     return true;
   } catch (e) { return false; }
@@ -206,7 +209,7 @@ async function drawApp() {
   const el = $("app");
   if (!tok()) {
     el.innerHTML = `${GH_ICON}<div class="mid"><div class="live">● free · read-only · nothing stored</div><b>Scan your repo</b><small>Connect GitHub, pick a repo, we find CLAUDE.md / AGENTS.md / .cursorrules in the root and print the receipt.</small></div>
-      <div class="ctl"><a class="go" href="${APP}/login">Connect GitHub →</a></div>`;
+      <div class="ctl"><a class="go" href="${APP}/login" onclick="window.gtag&&gtag('event','github_connect')">Connect GitHub →</a></div>`;
     el.insertAdjacentHTML("beforeend", "");
     $("or").innerHTML = `or a public repo: <input id="pub" placeholder="owner/repo" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:500 13px JetBrains Mono,monospace;width:220px"> <button class="btn g2" id="pubgo" style="height:32px">scan</button> · or paste a file below ↓`;
     $("pubgo").onclick = () => scan(($("pub").value || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""));
@@ -268,6 +271,7 @@ async function scan(repo) {
   } catch (e) { msg(e.message); }
 }
 function pickFile(repo, k) {
+  window.gtag&&gtag("event","receipt_repo",{files: found.length});
   const [f, text] = found[k];
   $("files").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
   META = { f, repo, scan: true };
@@ -300,6 +304,7 @@ Follow the conventions. Use best practices when appropriate, as needed, if it ma
 };
 $("dl").onclick = () => {
   if (!last) return;
+  window.gtag&&gtag("event","receipt_download",{score: last.x.score});
   const rows = [...$("rc").querySelectorAll(".big,.c,.l,hr,.bar")];
   const W = 760, pad = 44, lh = 30, c = document.createElement("canvas");
   const H = pad * 2 + rows.length * lh + 120;
@@ -322,6 +327,7 @@ $("dl").onclick = () => {
 };
 $("sh").onclick = () => {
   if (!last) return;
+  window.gtag&&gtag("event","receipt_share",{score: last.x.score});
   const t = `my ${META?.f || "CLAUDE.md"} costs ${money(last.total)}/year and scored ${last.x.score}/100. "${last.v}"\n\nget your receipt:`;
   open(`https://x.com/intent/post?text=${encodeURIComponent(t)}&url=${encodeURIComponent("https://agentlint.alexmorgan.workers.dev/receipt")}`, "_blank");
 };
