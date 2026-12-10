@@ -227,7 +227,7 @@ async function drawApp() {
     el.insertAdjacentHTML("beforeend", "");
     $("or").innerHTML = `or a public repo: <input id="pub" placeholder="owner/repo" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:500 13px JetBrains Mono,monospace;width:220px"> <button class="btn g2" id="pubgo" style="height:32px">scan</button> · or paste a file below ↓`;
     $("pubgo").onclick = () => scan(($("pub").value || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""));
-    $("pub").onkeydown = (e) => e.key === "Enter" && $("pubgo").click();
+    $("pub").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pubgo").click(); });
     return;
   }
   el.innerHTML = `${GH_ICON}<div class="mid"><div class="live" id="who">● connected</div><b>Pick a repo</b><small>Only repos you gave agentlint-check access to. <a class="sm" href="https://github.com/apps/agentlint-check/installations/new">+ add repos</a> · <a class="sm" href="#" id="out">disconnect</a></small></div>
@@ -263,17 +263,31 @@ async function scan(repo) {
   localStorage.setItem("lastRepo", repo);
   msg(`looking for agent files in ${repo}…`); $("files").innerHTML = ""; found = [];
   try {
-    const info = await api(`/repos/${repo}`);
-    if (!info.ok) return msg(info.status === 404 ? `can't see ${repo}. private? connect GitHub and give agentlint-check access to it` : `GitHub said ${info.status}${info.status === 403 ? " (rate limit? connect GitHub)" : ""}`);
-    const { default_branch } = await info.json();
+    // public repos without login: file contents come from raw.githubusercontent.com (no API quota),
+    // the API is used once for the file tree (optional: if rate-limited we still check the root)
+    let ref = "HEAD", paths = [], treeStatus = 0;
+    if (tok()) {
+      const info = await api(`/repos/${repo}`);
+      if (!info.ok) return msg(info.status === 404 ? `can't see ${repo}. give agentlint-check access to it (+ add repos)` : `GitHub said ${info.status}`);
+      ref = (await info.json()).default_branch;
+    }
     const NAMES = /(^|\/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|CONVENTIONS\.md|copilot-instructions\.md)$|(^|\/)\.cursor\/rules\/[^/]+\.mdc$|(^|\/)\.claude\/(commands|agents)\/[^/]+\.md$/;
-    let paths = [];
-    const tr = await api(`/repos/${repo}/git/trees/${encodeURIComponent(default_branch)}?recursive=1`);
-    if (tr.ok) paths = ((await tr.json()).tree || []).filter((n) => n.type === "blob" && NAMES.test(n.path) && !/(^|\/)(node_modules|vendor|dist|build|\.git)\//.test(n.path)).map((n) => n.path);
-    paths = [...new Set([...AGENT_FILES, ...paths])]; // trees API truncates big repos: always probe the root too
+    try {
+      const tr = await api(`/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+      treeStatus = tr.status;
+      if (tr.ok) paths = ((await tr.json()).tree || []).filter((n) => n.type === "blob" && NAMES.test(n.path) && !/(^|\/)(node_modules|vendor|dist|build|\.git)\//.test(n.path)).map((n) => n.path);
+    } catch {}
+    paths = [...new Set([...AGENT_FILES, ...paths])];
     paths.sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
     paths = paths.slice(0, 40);
-    const res = await Promise.all(paths.map(async (f) => { const r = await api(`/repos/${repo}/contents/${f.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(default_branch)}`, true); return r.ok ? [f, await r.text()] : null; }));
+    const get = async (f) => {
+      if (tok()) { const r = await api(`/repos/${repo}/contents/${f.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(ref)}`, true); return r.ok ? r.text() : null; }
+      const r = await fetch(`https://raw.githubusercontent.com/${repo}/${ref}/${f.split("/").map(encodeURIComponent).join("/")}`);
+      return r.ok ? r.text() : null;
+    };
+    const res = await Promise.all(paths.map(async (f) => { const t = await get(f); return t ? [f, t] : null; }));
+    const default_branch = ref === "HEAD" ? "the default branch" : ref;
+    if (!tok() && treeStatus === 404 && !res.some(Boolean)) return msg(`can't see ${repo}. private? connect GitHub above`);
     found = res.filter(Boolean);
     if (!found.length) { msg(`no CLAUDE.md / AGENTS.md / .cursorrules anywhere in ${repo}. your agent is flying blind, which is cheaper at least`); return; }
     $("files").innerHTML = found.map(([f], k) => `<button data-k="${k}">${f}</button>`).join("");
