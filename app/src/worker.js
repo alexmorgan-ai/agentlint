@@ -138,7 +138,7 @@ async function handle(env, event, p) {
   }
 }
 
-const page = (title, body) => new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><script async src="https://www.googletagmanager.com/gtag/js?id=G-3YM2L3JCMT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-3YM2L3JCMT");${title==="connected"?'gtag("event","app_installed");':""}</script><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap"><body style="font:17px/1.6 Inter,sans-serif;background:#f7f5f0;color:#16171a;max-width:640px;margin:12vh auto;padding:0 24px">${body}</body>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+const page = (title, body) => new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><script defer src="https://analytics.pomegra.io/script.js" data-website-id="847b6cb7-003d-412e-ad70-33bc4c905338"></script>${title==="connected"?'<script>addEventListener("load",()=>setTimeout(()=>window.umami&&umami.track("app_installed"),800))</script>':""}<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap"><body style="font:17px/1.6 Inter,sans-serif;background:#f7f5f0;color:#16171a;max-width:640px;margin:12vh auto;padding:0 24px">${body}</body>`, { headers: { "content-type": "text/html; charset=utf-8" } });
 
 export default {
   async fetch(req, env, ctx) {
