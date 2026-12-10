@@ -80,9 +80,13 @@ export async function runCheck(env, installationId, repo, sha) {
     }
     // receipt lives in the URL fragment: browsers never send it to a server, and no file content is in it
     const payload = { f: file, r: repo, c: sha, d: new Date().toISOString().slice(0, 10), s: r.score, t: r.tokens, l: r.lines, i, x: secs(lines) };
-    const receipt = "https://agentlint.alexmorgan.workers.dev/receipt#r=" + b64urlStr(JSON.stringify(payload));
-    return { file, receipt, ...r };
+    return { file, payload, ...r };
   });
+  // share link with a rendered preview image (/r/<deflate-raw b64url>): pastes nicely in Slack/X/LinkedIn
+  for (const r of results) {
+    const z = new Uint8Array(await new Response(new Blob([JSON.stringify(r.payload)]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    r.receipt = "https://agentlint.alexmorgan.workers.dev/r/" + b64url(z);
+  }
   const worst = results.length ? Math.min(...results.map((r) => r.score)) : null;
   const hasError = results.some((r) => r.issues.some((i) => i.sev === "error"));
   const conclusion = !results.length ? "neutral" : worst >= MIN_SCORE && !hasError ? "success" : "failure";

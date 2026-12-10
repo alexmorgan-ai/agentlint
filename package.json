@@ -38,5 +38,8 @@
   "homepage": "https://agentlint.alexmorgan.workers.dev",
   "bugs": {
     "url": "https://github.com/alexmorgan-ai/agentlint/issues"
+  },
+  "devDependencies": {
+    "@cf-wasm/og": "^0.5.0"
   }
 }

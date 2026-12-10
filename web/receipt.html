@@ -83,7 +83,9 @@ hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
     <div class="rc" id="rc"><div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div></div>
     <div class="actions">
       <button class="btn p" id="dl">Download receipt</button>
-      <button class="btn g2" id="sh">Post it on X</button>
+      <button class="btn g2" id="sh">Post on X</button>
+      <button class="btn g2" id="li">LinkedIn</button>
+      <button class="btn g2" id="cp">Copy link</button>
     </div>
   </div>
 </div>
@@ -176,11 +178,21 @@ function render() {
     `<div class="bar"></div><div class="c" style="font-size:11px;color:#777">agentlint.alexmorgan.workers.dev/receipt</div>`;
 }
 // receipt from a GitHub check run: everything lives in the #fragment, never sent to any server
-function fromHash() {
-  const m = location.hash.match(/^#r=([A-Za-z0-9_-]+)/);
+const b64u = (u8) => { let s = ""; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function deflate(str) { return new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); }
+async function inflate(u8) { return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+async function shareUrl() {
+  const j = { f: META?.f || "CLAUDE.md", r: META?.repo || "", s: S.s, t: S.t, l: S.l, i: S.i, x: (S.x || []).slice(0, 60), p: +$("m").value, q: Math.max(1, +$("r").value || 300) };
+  return "https://agentlint.alexmorgan.workers.dev/r/" + b64u(await deflate(JSON.stringify(j)));
+}
+async function fromHash() {
+  let m = location.hash.match(/^#([rz])=([A-Za-z0-9_-]+)/);
   if (!m) return false;
   try {
-    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+    const j = JSON.parse(m[1] === "z" ? await inflate(unb64u(m[2])) : new TextDecoder().decode(unb64u(m[2])));
+    if (j.p) $("m").value = [...$("m").options].some((o) => +o.value === +j.p) ? String(j.p) : $("m").value;
+    if (j.q) $("r").value = j.q;
     S = { s: +j.s, t: +j.t, l: +j.l, i: (j.i || []).slice(0, 200).map(([r, l, t]) => [String(r).slice(0, 30), +l || 0, +t || 0]), x: (j.x || []).slice(0, 200).map(([n, t]) => [String(n).slice(0, 40), +t || 0]) };
     META = { f: String(j.f || "CLAUDE.md").slice(0, 60), repo: j.r ? String(j.r).slice(0, 80) : "", sha: j.c ? String(j.c).replace(/[^0-9a-f]/gi, "").slice(0, 40) : "", d: j.d ? String(j.d).slice(0, 10) : "" };
     $("t").placeholder = `receipt for ${META.f}${META.repo ? " in " + META.repo : ""} from your GitHub check.\npaste the file here to dig into it line by line.`;
@@ -327,10 +339,26 @@ $("dl").onclick = () => {
   const og = o.getContext("2d"); og.drawImage(c, 0, 0); og.fillStyle = "#f7f5f0"; og.fillRect(0, (Ht - 20) * 2, W * 2, 40);
   const a = document.createElement("a"); a.download = "claude-md-receipt.png"; a.href = o.toDataURL("image/png"); a.click();
 };
-$("sh").onclick = () => {
+const shareText = () => `my ${META?.repo ? META.repo.split("/").pop() + "'s " : ""}${META?.f || "CLAUDE.md"} costs ${money(last.total)}/year in tokens and scored ${last.x.score}/100.\n"${last.v}"`;
+$("sh").onclick = async () => {
   if (!last) return;
-  window.gtag&&gtag("event","receipt_share",{score: last.x.score});
-  const t = `my ${META?.f || "CLAUDE.md"} costs ${money(last.total)}/year and scored ${last.x.score}/100. "${last.v}"\n\nget your receipt:`;
-  open(`https://x.com/intent/post?text=${encodeURIComponent(t)}&url=${encodeURIComponent("https://agentlint.alexmorgan.workers.dev/receipt")}`, "_blank");
+  window.gtag && gtag("event", "receipt_share", { to: "x", score: last.x.score });
+  const w = open("about:blank", "_blank");
+  const u = await shareUrl();
+  w.location = `https://x.com/intent/post?text=${encodeURIComponent(shareText() + "\n\nget yours:")}&url=${encodeURIComponent(u)}`;
+};
+$("li").onclick = async () => {
+  if (!last) return;
+  window.gtag && gtag("event", "receipt_share", { to: "linkedin", score: last.x.score });
+  const w = open("about:blank", "_blank");
+  w.location = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(await shareUrl());
+};
+$("cp").onclick = async () => {
+  if (!last) return;
+  const u = await shareUrl();
+  window.gtag && gtag("event", "receipt_share", { to: "link", score: last.x.score });
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: shareText(), url: u }); return; } catch {} }
+  await navigator.clipboard.writeText(u);
+  $("cp").textContent = "Copied ✓"; setTimeout(() => ($("cp").textContent = "Copy link"), 1800);
 };
 </script></body></html>
