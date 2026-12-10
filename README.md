@@ -14,6 +14,8 @@ exits 1 when a file scores under 50, so you can drop it in CI.
 
 **new:** [receipt mode](https://agentlint.alexmorgan.workers.dev/receipt) prints an itemized bill of what your CLAUDE.md costs per year. slightly judgmental.
 
+**GitHub App:** [connect a repo in two clicks](https://agentlint-app.alexmorgan.workers.dev), every PR gets an `agentlint` check with notes on the exact lines. Stateless, source in [`app/`](app/). [Demo PR](https://github.com/alexmorgan-ai/agentlint-demo/pull/1).
+
 ## why
 
 these files get sent with every single request. so every vague line costs tokens forever and changes nothing. after cleaning up a bunch of them at work I kept seeing the same problems:

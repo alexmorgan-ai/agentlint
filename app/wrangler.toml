@@ -1,0 +1,9 @@
+name = "agentlint-app"
+main = "src/worker.js"
+# deploy: cd app && npx wrangler deploy  (secrets: APP_ID, APP_SLUG, WEBHOOK_SECRET, PRIVATE_KEY pkcs8)
+compatibility_date = "2026-12-01"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true

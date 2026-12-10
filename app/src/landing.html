@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agentlint for GitHub · check your CLAUDE.md on every PR</title>
+<meta name="description" content="Two clicks: install the GitHub App, pick repos. Every PR gets a check on CLAUDE.md, AGENTS.md and .cursorrules. Stateless, nothing stored.">
+<meta property="og:title" content="agentlint for GitHub">
+<meta property="og:description" content="A CI check for the files your coding agents read. Two clicks. Stateless.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{--paper:#f7f5f0;--ink:#16171a;--ink2:#4a4d55;--ink3:#8a8d95;--line:#e4e0d6;--bay:#2357ff;--carmel:#1f9d6b;--sunset:#ff7a29;--port:#e5484d}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.6 Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+.nav{display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}.nav a{color:inherit;text-decoration:none}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:56px 0 40px}@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.ey{font:600 11.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}.ey i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--carmel);margin-right:8px;box-shadow:0 0 0 3px rgba(31,157,107,.15)}
+h1{font-weight:800;font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.045em;margin:16px 0 18px}
+.lede{color:var(--ink2);font-size:19px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font:600 15.5px Inter;text-decoration:none;margin:26px 10px 0 0}
+.btn.p{background:var(--ink);color:var(--paper)}.btn.p:hover{background:var(--bay)}.btn.g{border:1px solid #d3cec1;color:var(--ink)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.small{font:500 12.5px "JetBrains Mono",monospace;color:var(--ink3);margin-top:14px}
+.pr{background:#fff;border:1px solid #d0d7de;border-radius:12px;box-shadow:0 24px 48px -20px rgba(22,23,26,.22);overflow:hidden;font:14px/1.45 -apple-system,"Segoe UI",sans-serif}
+.pr .h{padding:12px 16px;border-bottom:1px solid #d0d7de;background:#f6f8fa;font-weight:600}
+.ck{display:flex;gap:10px;align-items:center;padding:11px 16px;border-bottom:1px solid #eaeef2}
+.ck .d{width:16px;height:16px;border-radius:50%;flex:none}.ok{background:#1a7f37}.no{background:#cf222e}
+.ck b{font-weight:600}.ck span{color:#59636e}.ck a{margin-left:auto;color:#0969da;font-size:13px}
+.ann{margin:12px 16px 16px;border:1px solid #d0d7de;border-radius:8px;overflow:hidden;font:12.5px/1.5 "JetBrains Mono",monospace}
+.ann div{padding:6px 10px}.ann .l{background:#fff8c5;border-left:3px solid #d4a72c}.ann .e{background:#ffebe9;border-left:3px solid #cf222e}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 24px -12px rgba(22,23,26,.12)}
+.card .n{font:700 12px "JetBrains Mono",monospace;color:var(--bay)}.card h3{font-size:19px;letter-spacing:-.02em;margin:8px 0 6px}.card p{color:var(--ink2);font-size:15px}
+.sec{padding:40px 0}
+.row{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.row b{font:600 11px "JetBrains Mono",monospace;letter-spacing:.1em;min-width:110px;color:var(--ink3);padding-top:4px}
+code{font:500 13px "JetBrains Mono",monospace;background:#efece5;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.foot{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:500 12px "JetBrains Mono",monospace;color:var(--ink3)}.foot a{color:inherit}
+</style></head><body><div class="wrap">
+<div class="nav"><a href="https://agentlint.alexmorgan.workers.dev">← agentlint</a><span>github app · stateless</span></div>
+<section class="hero">
+  <div>
+    <div class="ey"><i></i>Free · open source · no data stored</div>
+    <h1>A CI check for the files your agents read.</h1>
+    <p class="lede">Your CLAUDE.md, AGENTS.md and .cursorrules go into every agent request, and nobody reviews them. Connect a repo in two clicks and every PR gets a score, with notes on the exact lines.</p>
+    <a class="btn p" href="{{INSTALL}}"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>Connect a repo</a>
+    <a class="btn g" href="https://github.com/alexmorgan-ai/agentlint">Source</a>
+    <p class="small">permissions: read files · write checks. that's it.</p>
+  </div>
+  <div class="pr">
+    <div class="h">Some checks were not successful</div>
+    <div class="ck"><span class="d no"></span><b>agentlint</b><span>CLAUDE.md 55/100 · AGENTS.md 88/100</span><a>Details</a></div>
+    <div class="ck"><span class="d ok"></span><b>test</b><span>Successful in 41s</span><a>Details</a></div>
+    <div class="ann">
+      <div class="e">CLAUDE.md · too-long · ~6059 tokens. aim for under ~1500</div>
+      <div class="l">CLAUDE.md L12 · vague · "best practices" doesn't change behaviour</div>
+      <div class="l">CLAUDE.md L31 · conflict · "always use X" vs L77 "never use X"</div>
+    </div>
+  </div>
+</section>
+<section class="sec">
+  <div class="ey">How it works</div>
+  <div class="steps">
+    <div class="card"><div class="n">01</div><h3>Install</h3><p>Pick all repos or just one. GitHub shows you exactly what it can read.</p></div>
+    <div class="card"><div class="n">02</div><h3>Open a PR</h3><p>Or push to main. The check runs on that commit, and on your default branch right after install.</p></div>
+    <div class="card"><div class="n">03</div><h3>Fix the red lines</h3><p>Notes land on the exact lines. Passes at 70+ with no errors. Make it a required check if you're brave.</p></div>
+  </div>
+</section>
+<section class="sec" style="padding-top:0;max-width:760px">
+  <div class="ey" style="margin-bottom:6px">Details</div>
+  <div class="row"><b>FILES</b><span><code>CLAUDE.md</code> <code>AGENTS.md</code> <code>.cursorrules</code> <code>GEMINI.md</code> <code>.github/copilot-instructions.md</code> <code>.windsurfrules</code> <code>CONVENTIONS.md</code></span></div>
+  <div class="row"><b>STATELESS</b><span>Webhook in, files read at that commit, check out. No database, no logs of your code, nothing kept.</span></div>
+  <div class="row"><b>CHECKS</b><span>size (tokens on every request), vague rules, contradictions, duplicates, shouting, missing test commands, leaked secrets</span></div>
+  <div class="row"><b>LOCAL</b><span><code>npx agentfile-lint</code> runs the same rules on your machine</span></div>
+</section>
+<div class="foot"><span>made by <a href="https://alexmorgan-ai.github.io">Alex Morgan</a> · DevRel @ <a href="https://ai-tldr.dev">AI/TLDR</a></span><span><a href="https://agentlint.alexmorgan.workers.dev/receipt">what does your CLAUDE.md cost per year?</a></span></div>
+</div></body></html>
