@@ -1,18 +1,42 @@
 {
-  "name": "agentlint",
+  "name": "agentfile-lint",
   "version": "0.1.0",
   "description": "Lint the instruction files you give coding agents: CLAUDE.md, AGENTS.md, .cursorrules, copilot-instructions.md",
   "type": "module",
-  "bin": { "agentlint": "bin/agentlint.js" },
+  "bin": {
+    "agentfile-lint": "bin/agentlint.js",
+    "agentlint": "bin/agentlint.js"
+  },
   "exports": "./src/lint.js",
-  "files": ["bin", "src"],
+  "files": [
+    "bin",
+    "src"
+  ],
   "scripts": {
     "test": "node --test test/",
-    "build:web": "mkdir -p dist && cp web/index.html dist/ && cp src/lint.js dist/"
+    "build:web": "rm -rf dist && mkdir -p dist/receipt && cp web/index.html src/lint.js dist/ && sed 's#\"./lint.js\"#\"/lint.js\"#; s#href=\"./\"#href=\"/\"#' web/receipt.html > dist/receipt/index.html"
   },
-  "keywords": ["claude", "claude-code", "agents", "cursor", "copilot", "lint", "AGENTS.md", "CLAUDE.md"],
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agents",
+    "cursor",
+    "copilot",
+    "lint",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
   "author": "Alex Morgan (https://alexmorgan-ai.github.io)",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/alexmorgan-ai/agentlint" },
-  "engines": { "node": ">=18" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alexmorgan-ai/agentlint"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://agentlint.alexmorgan.workers.dev",
+  "bugs": {
+    "url": "https://github.com/alexmorgan-ai/agentlint/issues"
+  }
 }

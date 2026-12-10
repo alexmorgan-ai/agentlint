@@ -5,12 +5,14 @@ lint the instruction files you give coding agents: `CLAUDE.md`, `AGENTS.md`, `.c
 **try it in the browser:** https://agentlint.alexmorgan.workers.dev (runs locally, nothing gets uploaded)
 
 ```
-npx github:alexmorgan-ai/agentlint            # finds the usual files in the current repo
-npx github:alexmorgan-ai/agentlint CLAUDE.md  # or point it at files
-npx github:alexmorgan-ai/agentlint --json     # for CI
+npx agentfile-lint            # finds the usual files in the current repo
+npx agentfile-lint CLAUDE.md  # or point it at files
+npx agentfile-lint --json     # for CI
 ```
 
 exits 1 when a file scores under 50, so you can drop it in CI.
+
+**new:** [receipt mode](https://agentlint.alexmorgan.workers.dev/receipt) prints an itemized bill of what your CLAUDE.md costs per year. slightly judgmental.
 
 ## why
 
@@ -44,7 +46,7 @@ the rules are opinionated. if you think one is wrong, open an issue, I'd honestl
 ## use as a library
 
 ```js
-import { lint } from "agentlint";
+import { lint } from "agentfile-lint";
 const { score, tokens, issues } = lint(text);
 ```
 

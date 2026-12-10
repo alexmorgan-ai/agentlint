@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLAUDE.md receipt · what your agent instructions really cost</title>
+<meta name="description" content="Paste your CLAUDE.md / AGENTS.md / .cursorrules. Get an itemized receipt of what it costs you per year. 'best practices' is not free.">
+<meta property="og:title" content="Your CLAUDE.md has a receipt">
+<meta property="og:description" content="Itemized. Annualized. Slightly judgmental. Runs in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{--paper:#f7f5f0;--ink:#16171a;--ink2:#4a4d55;--ink3:#8a8d95;--line:#e4e0d6;--bay:#2357ff;--sunset:#ff7a29}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+.nav{display:flex;justify-content:space-between;align-items:center;font:600 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.nav a{color:inherit;text-decoration:none}
+h1{font-weight:800;font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.045em;margin:34px 0 12px}
+h1 s{color:var(--ink3);text-decoration-thickness:3px}
+.lede{color:var(--ink2);font-size:19px;max-width:640px}
+.g{display:grid;grid-template-columns:1fr 420px;gap:32px;margin-top:32px;align-items:start}
+@media(max-width:900px){.g{grid-template-columns:1fr}}
+textarea{width:100%;height:440px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;font:13px/1.55 "JetBrains Mono",monospace;resize:vertical;box-shadow:0 8px 24px -12px rgba(22,23,26,.12)}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:14px;color:var(--ink2)}
+select,input[type=number]{font:600 13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
+.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid transparent;font:600 14px Inter;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--paper)}.btn.p:hover{background:var(--bay)}
+.btn.g2{background:transparent;border-color:#d3cec1}
+.rc{background:#fff;padding:26px 24px 30px;font:13px/1.5 "JetBrains Mono",monospace;color:#1b1b1b;position:relative;filter:drop-shadow(0 18px 30px rgba(22,23,26,.18));transform:rotate(.6deg)}
+.rc:before,.rc:after{content:"";position:absolute;left:0;right:0;height:12px;background:linear-gradient(-45deg,transparent 8px,#fff 0) 0 0/16px 12px,linear-gradient(45deg,transparent 8px,#fff 0) 0 0/16px 12px}
+.rc:before{top:-11px;transform:scaleY(-1)}.rc:after{bottom:-11px}
+.c{text-align:center}.b{font-weight:700}.big{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.l{display:flex;justify-content:space-between;gap:10px}.l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
+.bar{height:44px;margin:14px auto 6px;width:84%;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 12px)}
+.actions{display:flex;gap:8px;margin-top:26px;justify-content:center;flex-wrap:wrap}
+.foot{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:500 12px "JetBrains Mono",monospace;color:var(--ink3)}
+.foot a{color:inherit}
+</style></head><body><div class="wrap">
+<div class="nav"><a href="./">← agentlint</a><span>receipt mode · runs locally</span></div>
+<h1>Your CLAUDE.md has a <s>personality</s> receipt.</h1>
+<p class="lede">Paste your agent instructions. We itemize what they cost you per year, line by line. "Follow best practices" is not free. Nothing leaves your browser.</p>
+<div class="g">
+  <div>
+    <textarea id="t" spellcheck="false" placeholder="# CLAUDE.md&#10;paste the whole thing. we've seen worse. probably."></textarea>
+    <div class="opts">
+      <label>model <select id="m">
+        <option value="3">Sonnet-class · $3/M in</option>
+        <option value="15">Opus-class · $15/M in</option>
+        <option value="1.25">GPT-mini-class · $1.25/M in</option>
+      </select></label>
+      <label>requests/day <input id="r" type="number" value="300" min="1" style="width:90px"></label>
+      <button class="btn g2" id="ex">load a cursed example</button>
+    </div>
+  </div>
+  <div>
+    <div class="rc" id="rc"><div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div></div>
+    <div class="actions">
+      <button class="btn p" id="dl">Download receipt</button>
+      <button class="btn g2" id="sh">Post it on X</button>
+    </div>
+  </div>
+</div>
+<div class="foot"><span>prices are list input prices, no caching, napkin math. the judgement is free.</span><span>by <a href="https://alexmorgan-ai.github.io">Alex Morgan</a> · <a href="https://github.com/alexmorgan-ai/agentlint">source</a></span></div>
+</div>
+<script type="module">
+import { lint, approxTokens } from "./lint.js";
+const $ = (id) => document.getElementById(id);
+const quips = {
+  "too-long": ["context window rent", "THE WHOLE WIKI, AGAIN"],
+  vague: ["vibes, assorted", "'best practices' (generic)"],
+  duplicate: ["same rule, 2nd copy", "déjà vu surcharge"],
+  shouting: ["CAPS LOCK tax", "IMPORTANT (x lots)"],
+  conflict: ["always/never combo", "self-contradiction"],
+  secret: ["1x leaked API key", "security incident (free gift)"],
+  "no-commands": ["test command (not found)", "guessing fee"],
+  todo: ["TODO, aged", "unfinished thought"],
+  "external-link": ["link it won't open", "homework for the agent"],
+  "caps-lines": ["ALL CAPS LINE", "yelling, misc"],
+  "no-structure": ["one giant paragraph", "wall of text"],
+  "commands-not-code": ["unformatted command", "plain-text bash"],
+  "too-short": ["almost nothing", "minimalism (extreme)"],
+};
+const verdicts = [[90, "A clean file. suspicious. who hurt you?"], [75, "pretty good. your agent mostly likes you."], [55, "your agent reads this every request. it is tired."], [35, "this is a novel. your agent didn't ask for a novel."], [0, "your agent called. it wants a divorce."]];
+const money = (x) => "$" + (x >= 100 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2));
+let last = null;
+function build() {
+  const text = $("t").value;
+  if (!text.trim()) { $("rc").innerHTML = '<div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div>'; last = null; return; }
+  const x = lint(text), price = +$("m").value, rpd = Math.max(1, +$("r").value || 300);
+  const perTok = (price / 1e6) * rpd * 365;
+  const lines = text.split(/\r?\n/);
+  const items = [];
+  const counts = {};
+  const seen = new Set();
+  for (const i of x.issues) {
+    const k = i.rule + ':' + i.line; if (seen.has(k)) continue; seen.add(k);
+    counts[i.rule] = (counts[i.rule] || 0) + 1;
+    const q = quips[i.rule] || [i.rule];
+    const name = q[(counts[i.rule] - 1) % q.length] + (i.line ? ` L${i.line}` : "");
+    const tok = i.line ? approxTokens(lines[i.line - 1] || "") : i.rule === "too-long" ? Math.max(0, x.tokens - 1500) : 0;
+    items.push([name, tok * perTok, i.rule]);
+  }
+  const total = x.tokens * perTok, waste = items.reduce((s, i) => s + i[1], 0);
+  const v = verdicts.find(([s]) => x.score >= s)[1];
+  const no = String(Math.floor(Math.random() * 9e5 + 1e5));
+  last = { x, total, waste, items, v, no, rpd };
+  const L = (a, b, cls = "") => `<div class="l ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  $("rc").innerHTML =
+    `<div class="c b big">CONTEXT WINDOW MART</div><div class="c">est. 2023 · open 24/7 · no refunds</div><hr>` +
+    L(`ORDER #${no}`, new Date().toISOString().slice(0, 10)) + L("CASHIER", "your coding agent") + `<hr>` +
+    L(`instructions, ${x.lines} lines`, money(total), "b") + L(`  ~${x.tokens.toLocaleString()} tok x ${rpd}/day x 365`, "") + `<hr>` +
+    (items.length ? items.slice(0, 14).map(([n, c]) => L(n.toLowerCase(), c ? money(c) : "priceless")).join("") + (items.length > 14 ? L(`+${items.length - 14} more regrets`, "") : "") : L("nothing to roast. rare.", "$0.00")) +
+    `<hr>` + L("SUBTOTAL (wasted)", money(waste), "b") + L("AGENTLINT SCORE", `${x.score}/100`, "b") +
+    `<hr><div class="big l"><span>TOTAL / YEAR</span><span>${money(total)}</span></div><hr>` +
+    `<div class="c" style="margin-top:8px">${v}</div>` +
+    `<div class="bar"></div><div class="c" style="font-size:11px;color:#777">agentlint.alexmorgan.workers.dev/receipt</div>`;
+}
+["t", "m", "r"].forEach((id) => $(id).addEventListener("input", build));
+$("ex").onclick = () => {
+  $("t").value = `You are a world-class 10x senior staff principal engineer. Think step by step.
+
+IMPORTANT: ALWAYS WRITE CLEAN CODE AND FOLLOW BEST PRACTICES.
+IMPORTANT: Make sure to write good code.
+IMPORTANT: Be careful when editing files.
+Always use semicolons.
+Never use semicolons in new files.
+IMPORTANT: Make sure to write good code.
+Read https://confluence.example.com/our-real-style-guide before every change.
+NEVER EVER DELETE THE PRODUCTION DATABASE AGAIN.
+API_KEY = sk-proj-abcdefghijklmnopqrstuvwxyz123456
+TODO: figure out how tests work
+Follow the conventions. Use best practices when appropriate, as needed, if it makes sense.
+` + "Also here is our entire onboarding doc. ".repeat(260);
+  build();
+};
+$("dl").onclick = () => {
+  if (!last) return;
+  const rows = [...$("rc").querySelectorAll(".big,.c,.l,hr,.bar")];
+  const W = 760, pad = 44, lh = 30, c = document.createElement("canvas");
+  const H = pad * 2 + rows.length * lh + 120;
+  c.width = W * 2; c.height = H * 2; const g = c.getContext("2d"); g.scale(2, 2);
+  g.fillStyle = "#f7f5f0"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.fillRect(70, 20, W - 140, H - 40);
+  let y = pad + 20; const L = 100, R = W - 100;
+  for (const el of rows) {
+    g.fillStyle = "#1b1b1b";
+    const big = el.classList.contains("big"), bold = big || el.classList.contains("b");
+    g.font = `${bold ? 700 : 400} ${big ? 24 : 16}px "JetBrains Mono", monospace`;
+    if (el.tagName === "HR") { g.setLineDash([5, 5]); g.strokeStyle = "#aaa"; g.beginPath(); g.moveTo(L, y - 8); g.lineTo(R, y - 8); g.stroke(); g.setLineDash([]); y += 14; continue; }
+    if (el.classList.contains("bar")) { for (let i = 0, xx = L + 30; xx < R - 30; i++) { const w = [2, 1, 3, 1, 2][i % 5]; g.fillRect(xx, y - 4, w, 40); xx += w + [2, 3, 1, 4][i % 4]; } y += 54; continue; }
+    if (el.classList.contains("l")) { const [a, b] = [...el.children].map((s) => s.textContent); g.textAlign = "left"; g.fillText(a.slice(0, 38), L, y); g.textAlign = "right"; g.fillText(b, R, y); }
+    else { g.textAlign = "center"; g.fillText(el.textContent.slice(0, 52), W / 2, y); }
+    y += big ? 36 : lh - 4;
+  }
+  const Ht = Math.min(H, y + 30), o = document.createElement("canvas"); o.width = W * 2; o.height = Ht * 2;
+  const og = o.getContext("2d"); og.drawImage(c, 0, 0); og.fillStyle = "#f7f5f0"; og.fillRect(0, (Ht - 20) * 2, W * 2, 40);
+  const a = document.createElement("a"); a.download = "claude-md-receipt.png"; a.href = o.toDataURL("image/png"); a.click();
+};
+$("sh").onclick = () => {
+  if (!last) return;
+  const t = `my CLAUDE.md costs ${money(last.total)}/year and scored ${last.x.score}/100. "${last.v}"\n\nget your receipt:`;
+  open(`https://x.com/intent/post?text=${encodeURIComponent(t)}&url=${encodeURIComponent("https://agentlint.alexmorgan.workers.dev/receipt")}`, "_blank");
+};
+</script></body></html>
