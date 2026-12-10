@@ -2,7 +2,7 @@
 
 lint the instruction files you give coding agents: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `GEMINI.md`, `.github/copilot-instructions.md`.
 
-**try it in the browser:** https://agentlint.pages.dev (runs locally, nothing gets uploaded)
+**try it in the browser:** https://agentlint.alexmorgan.workers.dev (runs locally, nothing gets uploaded)
 
 ```
 npx github:alexmorgan-ai/agentlint            # finds the usual files in the current repo
