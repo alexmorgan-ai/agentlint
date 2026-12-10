@@ -114,13 +114,34 @@ function summarize(text) {
     const tok = it.line ? approxTokens(lines[it.line - 1] || "") : it.rule === "too-long" ? Math.max(0, x.tokens - 1500) : 0;
     i.push([it.rule, it.line || 0, tok]);
   }
-  return { s: x.score, t: x.tokens, l: x.lines, i };
+  return { s: x.score, t: x.tokens, l: x.lines, i, x: sections(lines) };
+}
+// split the file into its markdown sections: each one is a line item on the receipt
+function sections(lines) {
+  const out = []; let cur = ["(intro)", ""], fence = false;
+  for (const ln of lines) {
+    if (/^\s*(```|~~~)/.test(ln)) fence = !fence;
+    const h = !fence && ln.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
+    if (h) { if (cur[1].trim() || cur[0] !== "(intro)") out.push([cur[0], approxTokens(cur[1])]); cur = [h[2].replace(/[`*_]/g, "").slice(0, 40), ln + "\n"]; }
+    else cur[1] += ln + "\n";
+  }
+  out.push([cur[0], approxTokens(cur[1])]);
+  return out.filter(([, t]) => t > 0);
 }
 function build() {
   const text = $("t").value;
   if (text.trim()) { S = summarize(text); if (!META?.scan) META = null; }
   else if (!META) { $("rc").innerHTML = '<div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div>'; last = null; return; }
   render();
+}
+function secHtml(sec, perTok, L, esc) {
+  if (!sec || sec.length < 2) return "";
+  const top = sec.length > 16 ? [...sec].sort((a, b) => b[1] - a[1]).slice(0, 15) : sec;
+  const rest = sec.length > 16 ? sec.filter((x) => !top.includes(x)) : [];
+  const keep = sec.filter((x) => top.includes(x));
+  return `<div class="l b"><span>ITEMS (${sec.length} sections)</span><span></span></div>` +
+    keep.map(([n, t]) => L(esc(n.toLowerCase()) + ` <span style="color:#999">${t.toLocaleString()}t</span>`, money(t * perTok))).join("") +
+    (rest.length ? L(`+${rest.length} smaller sections`, money(rest.reduce((a, [, t]) => a + t, 0) * perTok)) : "") + `<hr>`;
 }
 function render() {
   const x = { score: S.s, tokens: S.t, lines: S.l }, price = +$("m").value, rpd = Math.max(1, +$("r").value || 300);
@@ -142,6 +163,8 @@ function render() {
     L(`ORDER #${no}`, META?.d || new Date().toISOString().slice(0, 10)) + L("CASHIER", "your coding agent") +
     (META?.repo ? L("CUSTOMER", esc(META.repo).slice(0, 26)) : "") + `<hr>` +
     L(`${esc(META?.f || "instructions")}, ${x.lines} lines`, money(total), "b") + L(`  ~${x.tokens.toLocaleString()} tok x ${rpd}/day x 365`, "") + `<hr>` +
+    secHtml(S.x, perTok, L, esc) +
+    `<div class="l b"><span>FLAGGED</span><span></span></div>` +
     (items.length ? items.slice(0, 14).map(([n, c]) => L(esc(n.toLowerCase()), c ? money(c) : "priceless")).join("") + (items.length > 14 ? L(`+${items.length - 14} more regrets`, "") : "") : L("nothing to roast. rare.", "$0.00")) +
     `<hr>` + L("SUBTOTAL (wasted)", money(waste), "b") + L("AGENTLINT SCORE", `${x.score}/100`, "b") +
     `<hr><div class="big l"><span>TOTAL / YEAR</span><span>${money(total)}</span></div><hr>` +
@@ -154,7 +177,7 @@ function fromHash() {
   if (!m) return false;
   try {
     const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
-    S = { s: +j.s, t: +j.t, l: +j.l, i: (j.i || []).slice(0, 200).map(([r, l, t]) => [String(r).slice(0, 30), +l || 0, +t || 0]) };
+    S = { s: +j.s, t: +j.t, l: +j.l, i: (j.i || []).slice(0, 200).map(([r, l, t]) => [String(r).slice(0, 30), +l || 0, +t || 0]), x: (j.x || []).slice(0, 200).map(([n, t]) => [String(n).slice(0, 40), +t || 0]) };
     META = { f: String(j.f || "CLAUDE.md").slice(0, 60), repo: j.r ? String(j.r).slice(0, 80) : "", sha: j.c ? String(j.c).replace(/[^0-9a-f]/gi, "").slice(0, 40) : "", d: j.d ? String(j.d).slice(0, 10) : "" };
     $("t").placeholder = `receipt for ${META.f}${META.repo ? " in " + META.repo : ""} from your GitHub check.\npaste the file here to dig into it line by line.`;
     const h = document.querySelector("h1"); if (h && META.repo) h.innerHTML = `${META.repo.split("/").pop()}'s ${META.f} has a receipt.`;
@@ -226,12 +249,20 @@ async function scan(repo) {
     const info = await api(`/repos/${repo}`);
     if (!info.ok) return msg(info.status === 404 ? `can't see ${repo}. private? connect GitHub and give agentlint-check access to it` : `GitHub said ${info.status}${info.status === 403 ? " (rate limit? connect GitHub)" : ""}`);
     const { default_branch } = await info.json();
-    const res = await Promise.all(AGENT_FILES.map(async (f) => { const r = await api(`/repos/${repo}/contents/${f}?ref=${encodeURIComponent(default_branch)}`, true); return r.ok ? [f, await r.text()] : null; }));
+    const NAMES = /(^|\/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|CONVENTIONS\.md|copilot-instructions\.md)$|(^|\/)\.cursor\/rules\/[^/]+\.mdc$|(^|\/)\.claude\/(commands|agents)\/[^/]+\.md$/;
+    let paths = [];
+    const tr = await api(`/repos/${repo}/git/trees/${encodeURIComponent(default_branch)}?recursive=1`);
+    if (tr.ok) paths = ((await tr.json()).tree || []).filter((n) => n.type === "blob" && NAMES.test(n.path) && !/(^|\/)(node_modules|vendor|dist|build|\.git)\//.test(n.path)).map((n) => n.path);
+    paths = [...new Set([...AGENT_FILES, ...paths])]; // trees API truncates big repos: always probe the root too
+    paths.sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
+    paths = paths.slice(0, 40);
+    const res = await Promise.all(paths.map(async (f) => { const r = await api(`/repos/${repo}/contents/${f.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(default_branch)}`, true); return r.ok ? [f, await r.text()] : null; }));
     found = res.filter(Boolean);
-    if (!found.length) { msg(`no CLAUDE.md / AGENTS.md / .cursorrules in the root of ${repo}. your agent is flying blind, which is cheaper at least`); return; }
+    if (!found.length) { msg(`no CLAUDE.md / AGENTS.md / .cursorrules anywhere in ${repo}. your agent is flying blind, which is cheaper at least`); return; }
     $("files").innerHTML = found.map(([f], k) => `<button data-k="${k}">${f}</button>`).join("");
     $("files").querySelectorAll("button").forEach((b) => (b.onclick = () => pickFile(repo, +b.dataset.k)));
-    msg(`${found.length} file${found.length > 1 ? "s" : ""} found on ${default_branch}`);
+    const allTok = found.reduce((a, [, t]) => a + approxTokens(t), 0);
+    msg(`${found.length} agent file${found.length > 1 ? "s" : ""} on ${default_branch}, ~${allTok.toLocaleString()} tokens total. root ones load on every request, nested ones when the agent works in that folder`);
     pickFile(repo, 0);
     $("rc").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) { msg(e.message); }

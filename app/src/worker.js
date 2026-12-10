@@ -48,6 +48,19 @@ async function installToken(env, installationId) {
   return (await r.json()).token;
 }
 
+// markdown sections -> receipt line items (titles + token counts only)
+function secs(lines) {
+  const out = []; let cur = ["(intro)", ""], fence = false;
+  for (const ln of lines) {
+    if (/^\s*(```|~~~)/.test(ln)) fence = !fence;
+    const h = !fence && ln.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
+    if (h) { if (cur[1].trim() || cur[0] !== "(intro)") out.push([cur[0], approxTokens(cur[1])]); cur = [h[2].replace(/[`*_]/g, "").slice(0, 40), ln + "\n"]; }
+    else cur[1] += ln + "\n";
+  }
+  out.push([cur[0], approxTokens(cur[1])]);
+  return out.filter(([, t]) => t > 0).slice(0, 60);
+}
+
 // ---------- the actual check ----------
 const LEVEL = { error: "failure", warn: "warning", info: "notice" };
 
@@ -66,7 +79,7 @@ export async function runCheck(env, installationId, repo, sha) {
       i.push([it.rule, it.line || 0, it.line ? approxTokens(lines[it.line - 1] || "") : it.rule === "too-long" ? Math.max(0, r.tokens - 1500) : 0]);
     }
     // receipt lives in the URL fragment: browsers never send it to a server, and no file content is in it
-    const payload = { f: file, r: repo, c: sha, d: new Date().toISOString().slice(0, 10), s: r.score, t: r.tokens, l: r.lines, i };
+    const payload = { f: file, r: repo, c: sha, d: new Date().toISOString().slice(0, 10), s: r.score, t: r.tokens, l: r.lines, i, x: secs(lines) };
     const receipt = "https://agentlint.alexmorgan.workers.dev/receipt#r=" + b64urlStr(JSON.stringify(payload));
     return { file, receipt, ...r };
   });
