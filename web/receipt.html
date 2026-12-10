@@ -82,39 +82,65 @@ const quips = {
 const verdicts = [[90, "A clean file. suspicious. who hurt you?"], [75, "pretty good. your agent mostly likes you."], [55, "your agent reads this every request. it is tired."], [35, "this is a novel. your agent didn't ask for a novel."], [0, "your agent called. it wants a divorce."]];
 const money = (x) => "$" + (x >= 100 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2));
 let last = null;
+let S = null, META = null;
+function summarize(text) {
+  const x = lint(text), lines = text.split(/\r?\n/), seen = new Set(), i = [];
+  for (const it of x.issues) {
+    const k = it.rule + ":" + it.line; if (seen.has(k)) continue; seen.add(k);
+    const tok = it.line ? approxTokens(lines[it.line - 1] || "") : it.rule === "too-long" ? Math.max(0, x.tokens - 1500) : 0;
+    i.push([it.rule, it.line || 0, tok]);
+  }
+  return { s: x.score, t: x.tokens, l: x.lines, i };
+}
 function build() {
   const text = $("t").value;
-  if (!text.trim()) { $("rc").innerHTML = '<div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div>'; last = null; return; }
-  const x = lint(text), price = +$("m").value, rpd = Math.max(1, +$("r").value || 300);
+  if (text.trim()) { S = summarize(text); META = null; }
+  else if (!META) { $("rc").innerHTML = '<div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div>'; last = null; return; }
+  render();
+}
+function render() {
+  const x = { score: S.s, tokens: S.t, lines: S.l }, price = +$("m").value, rpd = Math.max(1, +$("r").value || 300);
   const perTok = (price / 1e6) * rpd * 365;
-  const lines = text.split(/\r?\n/);
-  const items = [];
-  const counts = {};
-  const seen = new Set();
-  for (const i of x.issues) {
-    const k = i.rule + ':' + i.line; if (seen.has(k)) continue; seen.add(k);
-    counts[i.rule] = (counts[i.rule] || 0) + 1;
-    const q = quips[i.rule] || [i.rule];
-    const name = q[(counts[i.rule] - 1) % q.length] + (i.line ? ` L${i.line}` : "");
-    const tok = i.line ? approxTokens(lines[i.line - 1] || "") : i.rule === "too-long" ? Math.max(0, x.tokens - 1500) : 0;
-    items.push([name, tok * perTok, i.rule]);
+  const items = [], counts = {};
+  for (const [rule, line, tok] of S.i) {
+    counts[rule] = (counts[rule] || 0) + 1;
+    const q = quips[rule] || [rule];
+    items.push([q[(counts[rule] - 1) % q.length] + (line ? ` L${line}` : ""), tok * perTok, rule]);
   }
   const total = x.tokens * perTok, waste = items.reduce((s, i) => s + i[1], 0);
   const v = verdicts.find(([s]) => x.score >= s)[1];
-  const no = String(Math.floor(Math.random() * 9e5 + 1e5));
+  const no = META?.sha ? META.sha.slice(0, 7).toUpperCase() : String(Math.floor(Math.random() * 9e5 + 1e5));
   last = { x, total, waste, items, v, no, rpd };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const L = (a, b, cls = "") => `<div class="l ${cls}"><span>${a}</span><span>${b}</span></div>`;
   $("rc").innerHTML =
     `<div class="c b big">CONTEXT WINDOW MART</div><div class="c">est. 2023 · open 24/7 · no refunds</div><hr>` +
-    L(`ORDER #${no}`, new Date().toISOString().slice(0, 10)) + L("CASHIER", "your coding agent") + `<hr>` +
-    L(`instructions, ${x.lines} lines`, money(total), "b") + L(`  ~${x.tokens.toLocaleString()} tok x ${rpd}/day x 365`, "") + `<hr>` +
-    (items.length ? items.slice(0, 14).map(([n, c]) => L(n.toLowerCase(), c ? money(c) : "priceless")).join("") + (items.length > 14 ? L(`+${items.length - 14} more regrets`, "") : "") : L("nothing to roast. rare.", "$0.00")) +
+    L(`ORDER #${no}`, META?.d || new Date().toISOString().slice(0, 10)) + L("CASHIER", "your coding agent") +
+    (META?.repo ? L("CUSTOMER", esc(META.repo).slice(0, 26)) : "") + `<hr>` +
+    L(`${esc(META?.f || "instructions")}, ${x.lines} lines`, money(total), "b") + L(`  ~${x.tokens.toLocaleString()} tok x ${rpd}/day x 365`, "") + `<hr>` +
+    (items.length ? items.slice(0, 14).map(([n, c]) => L(esc(n.toLowerCase()), c ? money(c) : "priceless")).join("") + (items.length > 14 ? L(`+${items.length - 14} more regrets`, "") : "") : L("nothing to roast. rare.", "$0.00")) +
     `<hr>` + L("SUBTOTAL (wasted)", money(waste), "b") + L("AGENTLINT SCORE", `${x.score}/100`, "b") +
     `<hr><div class="big l"><span>TOTAL / YEAR</span><span>${money(total)}</span></div><hr>` +
     `<div class="c" style="margin-top:8px">${v}</div>` +
     `<div class="bar"></div><div class="c" style="font-size:11px;color:#777">agentlint.alexmorgan.workers.dev/receipt</div>`;
 }
+// receipt from a GitHub check run: everything lives in the #fragment, never sent to any server
+function fromHash() {
+  const m = location.hash.match(/^#r=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  try {
+    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+    S = { s: +j.s, t: +j.t, l: +j.l, i: (j.i || []).slice(0, 200).map(([r, l, t]) => [String(r).slice(0, 30), +l || 0, +t || 0]) };
+    META = { f: String(j.f || "CLAUDE.md").slice(0, 60), repo: j.r ? String(j.r).slice(0, 80) : "", sha: j.c ? String(j.c).replace(/[^0-9a-f]/gi, "").slice(0, 40) : "", d: j.d ? String(j.d).slice(0, 10) : "" };
+    $("t").placeholder = `receipt for ${META.f}${META.repo ? " in " + META.repo : ""} from your GitHub check.\npaste the file here to dig into it line by line.`;
+    const h = document.querySelector("h1"); if (h && META.repo) h.innerHTML = `${META.repo.split("/").pop()}'s ${META.f} has a receipt.`;
+    render();
+    return true;
+  } catch (e) { return false; }
+}
 ["t", "m", "r"].forEach((id) => $(id).addEventListener("input", build));
+fromHash();
+window.addEventListener("hashchange", fromHash);
 $("ex").onclick = () => {
   $("t").value = `You are a world-class 10x senior staff principal engineer. Think step by step.
 
@@ -156,7 +182,7 @@ $("dl").onclick = () => {
 };
 $("sh").onclick = () => {
   if (!last) return;
-  const t = `my CLAUDE.md costs ${money(last.total)}/year and scored ${last.x.score}/100. "${last.v}"\n\nget your receipt:`;
+  const t = `my ${META?.f || "CLAUDE.md"} costs ${money(last.total)}/year and scored ${last.x.score}/100. "${last.v}"\n\nget your receipt:`;
   open(`https://x.com/intent/post?text=${encodeURIComponent(t)}&url=${encodeURIComponent("https://agentlint.alexmorgan.workers.dev/receipt")}`, "_blank");
 };
 </script></body></html>

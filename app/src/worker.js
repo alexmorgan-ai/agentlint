@@ -1,6 +1,6 @@
 // agentlint GitHub App: stateless check of CLAUDE.md / AGENTS.md / .cursorrules on every PR.
 // No database, no stored code. Webhook in -> fetch the files at that commit -> lint -> check run out.
-import { lint } from "../../src/lint.js";
+import { lint, approxTokens } from "../../src/lint.js";
 import LANDING from "./landing.html";
 
 const FILES = ["CLAUDE.md", "AGENTS.md", ".cursorrules", "GEMINI.md", ".github/copilot-instructions.md", ".windsurfrules", "CONVENTIONS.md"];
@@ -58,7 +58,18 @@ export async function runCheck(env, installationId, repo, sha) {
     const r = await gh(`/repos/${repo}/contents/${encodeURI(f)}?ref=${sha}`, token, { accept: "application/vnd.github.raw+json" });
     if (r.ok) found.push([f, await r.text()]);
   }
-  const results = found.map(([file, text]) => ({ file, ...lint(text) }));
+  const results = found.map(([file, text]) => {
+    const r = lint(text), lines = text.split(/\r?\n/), seen = new Set();
+    const i = [];
+    for (const it of r.issues) {
+      const k = it.rule + ":" + it.line; if (seen.has(k)) continue; seen.add(k);
+      i.push([it.rule, it.line || 0, it.line ? approxTokens(lines[it.line - 1] || "") : it.rule === "too-long" ? Math.max(0, r.tokens - 1500) : 0]);
+    }
+    // receipt lives in the URL fragment: browsers never send it to a server, and no file content is in it
+    const payload = { f: file, r: repo, c: sha, d: new Date().toISOString().slice(0, 10), s: r.score, t: r.tokens, l: r.lines, i };
+    const receipt = "https://agentlint.alexmorgan.workers.dev/receipt#r=" + b64urlStr(JSON.stringify(payload));
+    return { file, receipt, ...r };
+  });
   const worst = results.length ? Math.min(...results.map((r) => r.score)) : null;
   const hasError = results.some((r) => r.issues.some((i) => i.sev === "error"));
   const conclusion = !results.length ? "neutral" : worst >= MIN_SCORE && !hasError ? "success" : "failure";
@@ -68,11 +79,12 @@ export async function runCheck(env, installationId, repo, sha) {
     : results.map((r) => `${r.file} ${r.score}/100`).join(" · ");
   let summary = !results.length
     ? `Looked for ${FILES.map((f) => "`" + f + "`").join(", ")} at \`${sha.slice(0, 7)}\` and found none. Nothing to lint. (Agents work better with a short AGENTS.md: how to build, how to test, what not to touch.)`
-    : `| file | score | ~tokens | issues |\n|---|---|---|---|\n` +
-      results.map((r) => `| \`${r.file}\` | **${r.score}**/100 | ${r.tokens.toLocaleString("en-US")} | ${r.issues.length} |`).join("\n") +
+    : `| file | score | ~tokens | issues | cost |\n|---|---|---|---|---|\n` +
+      results.map((r) => `| \`${r.file}\` | **${r.score}**/100 | ${r.tokens.toLocaleString("en-US")} | ${r.issues.length} | [🧾 receipt](${r.receipt}) |`).join("\n") +
       `\n\nPasses at **${MIN_SCORE}+** with no errors. Every token in these files is paid on every agent request.\n\n` +
       results.map((r) => `### ${r.file}\n` + (r.issues.length ? r.issues.map((i) => `- **${i.sev}** ${i.line ? `L${i.line} ` : ""}\`${i.rule}\`: ${i.msg}`).join("\n") : "- clean. suspicious, but clean.")).join("\n\n");
-  summary += `\n\n---\nStateless: nothing is stored. [How much does this file cost per year?](https://agentlint.alexmorgan.workers.dev/receipt) · [agentlint](https://github.com/alexmorgan-ai/agentlint)`;
+  summary = (results.length ? results.map((r) => `### [🧾 What ${r.file} costs you per year →](${r.receipt})`).join("\n") + "\n\n" : "") + summary;
+  summary += `\n\n---\nStateless: nothing is stored. Receipts are built from scores only, no file content. · [agentlint](https://github.com/alexmorgan-ai/agentlint)`;
 
   const annotations = results.flatMap((r) => r.issues.map((i) => ({
     path: r.file, start_line: i.line || 1, end_line: i.line || 1, annotation_level: LEVEL[i.sev] || "notice", title: i.rule, message: i.msg,
