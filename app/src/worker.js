@@ -137,6 +137,29 @@ export default {
       ctx.waitUntil(handle(env, event, JSON.parse(body)).catch((e) => console.log("webhook", event, e.message)));
       return new Response("ok", { status: 202 });
     }
+    // "Connect GitHub" on the receipt page: GitHub App user auth. The token goes back in the URL
+    // fragment and lives only in the visitor's browser tab (sessionStorage). Nothing kept here.
+    if (url.pathname === "/login") {
+      const state = crypto.randomUUID();
+      const to = new URL("https://github.com/login/oauth/authorize");
+      to.searchParams.set("client_id", env.CLIENT_ID);
+      to.searchParams.set("redirect_uri", "https://agentlint-app.alexmorgan.workers.dev/oauth");
+      to.searchParams.set("state", state);
+      return new Response(null, { status: 302, headers: { location: to.toString(), "set-cookie": `st=${state}; Path=/oauth; Max-Age=600; HttpOnly; Secure; SameSite=Lax` } });
+    }
+    if (url.pathname === "/oauth") {
+      const code = url.searchParams.get("code"), state = url.searchParams.get("state");
+      const cookie = (req.headers.get("cookie") || "").match(/(?:^|;\s*)st=([^;]+)/)?.[1];
+      if (!code) return new Response("missing code", { status: 400 });
+      if (state && state !== cookie) return new Response("state mismatch, try again", { status: 400 });
+      const r = await fetch("https://github.com/login/oauth/access_token", {
+        method: "POST", headers: { accept: "application/json", "content-type": "application/json", "user-agent": "agentlint-app" },
+        body: JSON.stringify({ client_id: env.CLIENT_ID, client_secret: env.CLIENT_SECRET, code }),
+      });
+      const j = await r.json();
+      if (!j.access_token) return new Response("GitHub said no: " + (j.error_description || j.error || r.status), { status: 400 });
+      return new Response(null, { status: 302, headers: { location: "https://agentlint.alexmorgan.workers.dev/receipt#gh=" + j.access_token, "set-cookie": "st=; Path=/oauth; Max-Age=0" } });
+    }
     if (url.pathname === "/callback") return page("almost", `<h1 style="font-weight:800;letter-spacing:-.03em">app created</h1><p>finishing setup…</p>`);
     if (url.pathname === "/setup") return page("connected", `<p style="font:600 12px monospace;letter-spacing:.14em;color:#1f9d6b">● CONNECTED</p><h1 style="font-weight:800;font-size:44px;letter-spacing:-.04em;line-height:1.05">done. your agent files are under inspection.</h1><p style="color:#4a4d55">Open the latest commit or any pull request: an <b>agentlint</b> check shows up with a score and line-by-line notes. Nothing is stored, ever.</p><p><a href="/" style="color:#2357ff">← back</a></p>`);
     if (url.pathname === "/health") return Response.json({ ok: true, app: !!env.APP_ID });

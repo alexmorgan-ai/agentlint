@@ -44,16 +44,24 @@ hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
 .or{margin-top:14px;font:500 12.5px "JetBrains Mono",monospace;color:var(--ink3)}
 @media(max-width:700px){.app{flex-wrap:wrap}.app .go{margin-left:0}}
 .app .live{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--carmel);text-transform:uppercase;margin-bottom:2px}
+.app{cursor:default}.app:hover{transform:none}
+.app .go{border:0;cursor:pointer;text-decoration:none}
+.app select,.app input{height:44px;border-radius:12px;border:1px solid #3a3c42;background:#232428;color:#f2f1ed;font:500 14px "JetBrains Mono",monospace;padding:0 12px;min-width:0}
+.app select{flex:1;max-width:340px}.app input{width:220px}
+.app .mid{flex:1;min-width:0}
+.app .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.app a.sm{color:#9fb6ff;font:500 12.5px "JetBrains Mono",monospace;text-decoration:none}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.files button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 12.5px "JetBrains Mono",monospace;cursor:pointer}
+.files button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.msg{margin-top:10px;font:500 13px "JetBrains Mono",monospace;color:var(--ink2)}
 </style></head><body><div class="wrap">
 <div class="nav"><a href="./">← agentlint</a><span>receipt mode · runs locally</span></div>
 <h1>Your CLAUDE.md has a <s>personality</s> receipt.</h1>
 <p class="lede">Paste your agent instructions. We itemize what they cost you per year, line by line. "Follow best practices" is not free. Nothing leaves your browser.</p>
-<a class="app" id="app" href="https://agentlint-app.alexmorgan.workers.dev">
-      <svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
-      <div><div class="live">● GitHub App · free</div><b id="appt">Scan your repo with the GitHub App</b><small id="apps">Two clicks. Every PR gets a check with a score, notes on the exact lines and its own receipt. Nothing stored.</small></div>
-      <span class="go">Connect →</span>
-    </a>
-<p class="or">or paste a file below, nothing leaves your browser ↓</p>
+<div class="app" id="app"></div>
+<div class="files" id="files"></div><p class="msg" id="msg"></p>
+<p class="or" id="or">or paste a file below ↓</p>
 <div class="g">
   <div>
     <textarea id="t" spellcheck="false" placeholder="# CLAUDE.md&#10;paste the whole thing. we've seen worse. probably."></textarea>
@@ -110,7 +118,7 @@ function summarize(text) {
 }
 function build() {
   const text = $("t").value;
-  if (text.trim()) { S = summarize(text); META = null; }
+  if (text.trim()) { S = summarize(text); if (!META?.scan) META = null; }
   else if (!META) { $("rc").innerHTML = '<div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div>'; last = null; return; }
   render();
 }
@@ -150,8 +158,6 @@ function fromHash() {
     META = { f: String(j.f || "CLAUDE.md").slice(0, 60), repo: j.r ? String(j.r).slice(0, 80) : "", sha: j.c ? String(j.c).replace(/[^0-9a-f]/gi, "").slice(0, 40) : "", d: j.d ? String(j.d).slice(0, 10) : "" };
     $("t").placeholder = `receipt for ${META.f}${META.repo ? " in " + META.repo : ""} from your GitHub check.\npaste the file here to dig into it line by line.`;
     const h = document.querySelector("h1"); if (h && META.repo) h.innerHTML = `${META.repo.split("/").pop()}'s ${META.f} has a receipt.`;
-    $("appt").textContent = "Keep it green on every PR";
-    $("apps").textContent = "You're already connected. Add more repos, or make agentlint a required check so nobody sneaks 'IMPORTANT: be careful' back in.";
     render();
     return true;
   } catch (e) { return false; }
@@ -159,6 +165,91 @@ function fromHash() {
 ["t", "m", "r"].forEach((id) => $(id).addEventListener("input", build));
 fromHash();
 window.addEventListener("hashchange", fromHash);
+
+// ---------- connect GitHub -> pick repo -> receipt (all in this tab; token only in sessionStorage) ----------
+const APP = "https://agentlint-app.alexmorgan.workers.dev";
+const AGENT_FILES = ["CLAUDE.md", "AGENTS.md", ".cursorrules", "GEMINI.md", ".github/copilot-instructions.md", ".windsurfrules", "CONVENTIONS.md"];
+const GH_ICON = $("app") && '<svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>';
+const tok = () => sessionStorage.getItem("gh");
+const api = async (path, raw) => {
+  const h = { accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" };
+  if (tok()) h.authorization = "Bearer " + tok();
+  const r = await fetch("https://api.github.com" + path, { headers: h });
+  if (r.status === 401) { sessionStorage.removeItem("gh"); drawApp(); throw new Error("GitHub session expired, connect again"); }
+  return r;
+};
+const msg = (t) => { $("msg").textContent = t || ""; };
+async function drawApp() {
+  const el = $("app");
+  if (!tok()) {
+    el.innerHTML = `${GH_ICON}<div class="mid"><div class="live">● free · read-only · nothing stored</div><b>Scan your repo</b><small>Connect GitHub, pick a repo, we find CLAUDE.md / AGENTS.md / .cursorrules in the root and print the receipt.</small></div>
+      <div class="ctl"><a class="go" href="${APP}/login">Connect GitHub →</a></div>`;
+    el.insertAdjacentHTML("beforeend", "");
+    $("or").innerHTML = `or a public repo: <input id="pub" placeholder="owner/repo" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:500 13px JetBrains Mono,monospace;width:220px"> <button class="btn g2" id="pubgo" style="height:32px">scan</button> · or paste a file below ↓`;
+    $("pubgo").onclick = () => scan(($("pub").value || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""));
+    $("pub").onkeydown = (e) => e.key === "Enter" && $("pubgo").click();
+    return;
+  }
+  el.innerHTML = `${GH_ICON}<div class="mid"><div class="live" id="who">● connected</div><b>Pick a repo</b><small>Only repos you gave agentlint-check access to. <a class="sm" href="https://github.com/apps/agentlint-check/installations/new">+ add repos</a> · <a class="sm" href="#" id="out">disconnect</a></small></div>
+    <div class="ctl"><select id="repo"><option>loading repos…</option></select><button class="go" id="scan">Print receipt →</button></div>`;
+  $("out").onclick = (e) => { e.preventDefault(); sessionStorage.removeItem("gh"); drawApp(); };
+  $("scan").onclick = () => scan($("repo").value);
+  $("or").textContent = "or paste a file below ↓";
+  try {
+    const me = await (await api("/user")).json();
+    $("who").textContent = "● connected as @" + me.login;
+    const inst = (await (await api("/user/installations?per_page=100")).json()).installations || [];
+    const repos = [];
+    for (const i of inst) {
+      for (let page = 1; page <= 5; page++) {
+        const j = await (await api(`/user/installations/${i.id}/repositories?per_page=100&page=${page}`)).json();
+        repos.push(...(j.repositories || []).map((r) => r.full_name));
+        if (!j.repositories || j.repositories.length < 100) break;
+      }
+    }
+    repos.sort((a, b) => a.localeCompare(b));
+    if (!repos.length) {
+      $("repo").innerHTML = "<option>no repos yet</option>";
+      $("scan").outerHTML = `<a class="go" href="https://github.com/apps/agentlint-check/installations/new">Choose repos →</a>`;
+      return;
+    }
+    $("repo").innerHTML = repos.map((r) => `<option>${r}</option>`).join("");
+    const last = localStorage.getItem("lastRepo"); if (last && repos.includes(last)) $("repo").value = last;
+  } catch (e) { msg(e.message); }
+}
+let found = [];
+async function scan(repo) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo || "")) return msg("that doesn't look like owner/repo");
+  localStorage.setItem("lastRepo", repo);
+  msg(`looking for agent files in ${repo}…`); $("files").innerHTML = ""; found = [];
+  try {
+    const info = await api(`/repos/${repo}`);
+    if (!info.ok) return msg(info.status === 404 ? `can't see ${repo}. private? connect GitHub and give agentlint-check access to it` : `GitHub said ${info.status}${info.status === 403 ? " (rate limit? connect GitHub)" : ""}`);
+    const { default_branch } = await info.json();
+    const res = await Promise.all(AGENT_FILES.map(async (f) => { const r = await api(`/repos/${repo}/contents/${f}?ref=${encodeURIComponent(default_branch)}`, true); return r.ok ? [f, await r.text()] : null; }));
+    found = res.filter(Boolean);
+    if (!found.length) { msg(`no CLAUDE.md / AGENTS.md / .cursorrules in the root of ${repo}. your agent is flying blind, which is cheaper at least`); return; }
+    $("files").innerHTML = found.map(([f], k) => `<button data-k="${k}">${f}</button>`).join("");
+    $("files").querySelectorAll("button").forEach((b) => (b.onclick = () => pickFile(repo, +b.dataset.k)));
+    msg(`${found.length} file${found.length > 1 ? "s" : ""} found on ${default_branch}`);
+    pickFile(repo, 0);
+    $("rc").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) { msg(e.message); }
+}
+function pickFile(repo, k) {
+  const [f, text] = found[k];
+  $("files").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
+  META = { f, repo, scan: true };
+  $("t").value = text;
+  const h = document.querySelector("h1"); if (h) h.innerHTML = `${repo.split("/").pop()}'s ${f} has a receipt.`;
+  build();
+}
+(function initConnect() {
+  const m = location.hash.match(/^#gh=([\w-]+)/);
+  if (m) { sessionStorage.setItem("gh", m[1]); history.replaceState(null, "", location.pathname); }
+  drawApp();
+})();
+
 $("ex").onclick = () => {
   $("t").value = `You are a world-class 10x senior staff principal engineer. Think step by step.
 
