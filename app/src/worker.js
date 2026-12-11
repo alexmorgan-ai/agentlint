@@ -175,7 +175,7 @@ export default {
       });
       const j = await r.json();
       if (!j.access_token) return new Response("GitHub said no: " + (j.error_description || j.error || r.status), { status: 400 });
-      return new Response(null, { status: 302, headers: { location: "https://agentlint.alexmorgan.workers.dev/receipt#gh=" + j.access_token, "set-cookie": "st=; Path=/oauth; Max-Age=0" } });
+      return new Response(null, { status: 302, headers: { location: "https://agentlint.alexmorgan.workers.dev/#gh=" + j.access_token, "set-cookie": "st=; Path=/oauth; Max-Age=0" } });
     }
     if (url.pathname === "/callback") return page("almost", `<h1 style="font-weight:800;letter-spacing:-.03em">app created</h1><p>finishing setup…</p>`);
     if (url.pathname === "/setup") return page("connected", `<p style="font:600 12px monospace;letter-spacing:.14em;color:#1f9d6b">● CONNECTED</p><h1 style="font-weight:800;font-size:44px;letter-spacing:-.04em;line-height:1.05">done. your agent files are under inspection.</h1><p style="color:#4a4d55">Open the latest commit or any pull request: an <b>agentlint</b> check shows up with a score and line-by-line notes. Nothing is stored, ever.</p><p><a href="/" style="color:#2357ff">← back</a></p>`);

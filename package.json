@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "test": "node --test test/",
-    "build:web": "rm -rf dist && mkdir -p dist/receipt && cp web/index.html src/lint.js dist/ && sed 's#\"./lint.js\"#\"/lint.js\"#; s#href=\"./\"#href=\"/\"#' web/receipt.html > dist/receipt/index.html"
+    "build:web": "rm -rf dist && mkdir -p dist/lint && cp src/lint.js dist/ && sed 's#\"./lint.js\"#\"/lint.js\"#' web/receipt.html > dist/index.html && sed 's#\"./lint.js\"#\"/lint.js\"#' web/index.html > dist/lint/index.html"
   },
   "keywords": [
     "claude",

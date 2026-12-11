@@ -7,6 +7,7 @@
 <meta name="description" content="Paste your CLAUDE.md / AGENTS.md / .cursorrules. Get an itemized receipt of what it costs you per year. 'best practices' is not free.">
 <meta property="og:title" content="Your CLAUDE.md has a receipt">
 <meta property="og:description" content="Itemized. Annualized. Slightly judgmental. Runs in your browser.">
+<meta property="og:url" content="https://agentlint.alexmorgan.workers.dev/"><meta property="og:image" content="https://agentlint.alexmorgan.workers.dev/r/XZJPbxMxEMW_ymjOU9i_yWZvpaDCoVVFKzhUOWzt2catYy_2bLYR4rsjO1BRrm_k8e-9eT9xxB7PLz9d392-22skDNjj3mu2yjvhF5mCF6-8fR85HDhEJIzYVx2hYF82RVcTWuy7qiU02N_fo3h_Zr17RCqorNqu3tI9Ku9Ga5QglZuKyi5ph-FxZqSmWVO5SYKeJ2vUIIy06ioqm-2W8CUvvbq4gcAjB3aK4ZWlaqr08PbZWBvBOM0vSGVZr5N6E_wTK4EoYVYyB0barFdpcs0LDE5D4CUYEXYQ_RwUw2gsR_ATO1iM7JCqIn_wkQ9s_bRnJxBZ5gmpLss0-cCjDwzTHHcmeS6LddYvAmt2YgbLGhYfnkfrF3jyDxGprjanpRM7zU4ZjimX5o14hHnSg3CEITCYGGc-08Ec2CGVTVW8dTjIHLMlbQIrMd4hNW02-41DNN5FpKbMZi68k2AeZjkBr9oMfDUYJ-yGlG-YbUbqNq-TwTjjHkF2DDGnjbSqM8SXf9CyU4hytIxUVet8568cJ-90fu5Bec0Q-GB4SQc8nercLsMxgnAUcLyAD7D32oyGdX6A1K4y-_fBJGzwDlLHzsLsMlf6N9XhFMugknZp5PP8AGrItE2VF6Qi_e00Utu1Sbw7TnyrgpkEjDvV5U9iRU7g5ig77_6bpZZtCSfsa8If2NdF8es3.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@alexmorgantlv"><link rel="canonical" href="https://agentlint.alexmorgan.workers.dev/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
 :root{--paper:#f7f5f0;--ink:#16171a;--ink2:#4a4d55;--ink3:#8a8d95;--line:#e4e0d6;--bay:#2357ff;--sunset:#ff7a29}
@@ -60,7 +61,7 @@ hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
 </style><script defer src="https://analytics.pomegra.io/script.js" data-website-id="847b6cb7-003d-412e-ad70-33bc4c905338" data-exclude-hash="true" data-exclude-search="true" data-domains="alexmorgan-ai.github.io,agentlint.alexmorgan.workers.dev,agentlint-app.alexmorgan.workers.dev,factory.alexmorgan.workers.dev"></script>
 <script>function gtag(t,n,p){if(t==="event"&&window.umami)umami.track(n,p)}</script>
 </head><body><div class="wrap">
-<div class="nav"><a href="./">← agentlint</a><span>receipt mode · runs locally</span></div>
+<div class="nav"><span>agentlint · runs locally</span><a href="/lint/">plain linter →</a></div>
 <h1>Your CLAUDE.md has a <s>personality</s> receipt.</h1>
 <p class="lede">Paste your agent instructions. We itemize what they cost you per year, line by line. "Follow best practices" is not free. Nothing leaves your browser.</p>
 <div class="app" id="app"></div>
@@ -175,7 +176,7 @@ function render() {
     `<hr>` + L("SUBTOTAL (wasted)", money(waste), "b") + L("AGENTLINT SCORE", `${x.score}/100`, "b") +
     `<hr><div class="big l"><span>TOTAL / YEAR</span><span>${money(total)}</span></div><hr>` +
     `<div class="c" style="margin-top:8px">${v}</div>` +
-    `<div class="bar"></div><div class="c" style="font-size:11px;color:#777">agentlint.alexmorgan.workers.dev/receipt</div>`;
+    `<div class="bar"></div><div class="c" style="font-size:11px;color:#777">agentlint.alexmorgan.workers.dev</div>`;
 }
 // receipt from a GitHub check run: everything lives in the #fragment, never sent to any server
 const b64u = (u8) => { let s = ""; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };

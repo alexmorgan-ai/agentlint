@@ -75,10 +75,11 @@ function card(d) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (/^\/receipt\/?$/.test(url.pathname)) return Response.redirect(ORIGIN + "/" + url.search, 301); // old links; browsers keep the #fragment
     const m = url.pathname.match(/^\/r\/([A-Za-z0-9_-]{8,6000})(\.png)?$/);
     if (!m) return env.ASSETS.fetch(req);
     let d;
-    try { d = await decode(m[1]); } catch { return Response.redirect(ORIGIN + "/receipt", 302); }
+    try { d = await decode(m[1]); } catch { return Response.redirect(ORIGIN + "/", 302); }
 
     if (m[2]) {
       const hit = await caches.default.match(req);
@@ -98,7 +99,7 @@ export default {
     const title = `${who(d)} costs ${total}/year`;
     const desc = `agentlint score ${d.s}/100. "${verdict(d.s)}" Get an itemized receipt for your CLAUDE.md / AGENTS.md.`;
     const img = `${ORIGIN}/r/${m[1]}.png`;
-    const go = `${ORIGIN}/receipt#z=${m[1]}`;
+    const go = `${ORIGIN}/#z=${m[1]}`;
     return new Response(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${ORIGIN}/r/${m[1]}">
