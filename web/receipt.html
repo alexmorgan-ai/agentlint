@@ -3,95 +3,369 @@
 <meta charset="utf-8">
 <script>/* GitHub token arrives in the #fragment: move it to sessionStorage and wipe the URL BEFORE analytics or anything else loads */(function(){var m=location.hash.match(/^#gh=([\w-]+)/);if(m){try{sessionStorage.setItem("gh",m[1])}catch(e){}history.replaceState(null,"",location.pathname+location.search)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CLAUDE.md receipt · what your agent instructions really cost</title>
-<meta name="description" content="Paste your CLAUDE.md / AGENTS.md / .cursorrules. Get an itemized receipt of what it costs you per year. 'best practices' is not free.">
+<title>agentlint · what your CLAUDE.md really costs</title>
+<meta name="description" content="Open-source receipt for your CLAUDE.md, AGENTS.md and .cursorrules: every section priced in tokens per year, every bad rule flagged. Runs in your browser.">
+<meta name="theme-color" content="#f7f5f0">
 <meta property="og:title" content="Your CLAUDE.md has a receipt">
-<meta property="og:description" content="Itemized. Annualized. Slightly judgmental. Runs in your browser.">
+<meta property="og:description" content="Itemized. Annualized. Slightly judgmental. Open source, runs in your browser.">
 <meta property="og:url" content="https://agentlint.alexmorgan.workers.dev/"><meta property="og:image" content="https://agentlint.alexmorgan.workers.dev/r/XZJPbxMxEMW_ymjOU9i_yWZvpaDCoVVFKzhUOWzt2catYy_2bLYR4rsjO1BRrm_k8e-9eT9xxB7PLz9d392-22skDNjj3mu2yjvhF5mCF6-8fR85HDhEJIzYVx2hYF82RVcTWuy7qiU02N_fo3h_Zr17RCqorNqu3tI9Ku9Ga5QglZuKyi5ph-FxZqSmWVO5SYKeJ2vUIIy06ioqm-2W8CUvvbq4gcAjB3aK4ZWlaqr08PbZWBvBOM0vSGVZr5N6E_wTK4EoYVYyB0barFdpcs0LDE5D4CUYEXYQ_RwUw2gsR_ATO1iM7JCqIn_wkQ9s_bRnJxBZ5gmpLss0-cCjDwzTHHcmeS6LddYvAmt2YgbLGhYfnkfrF3jyDxGprjanpRM7zU4ZjimX5o14hHnSg3CEITCYGGc-08Ec2CGVTVW8dTjIHLMlbQIrMd4hNW02-41DNN5FpKbMZi68k2AeZjkBr9oMfDUYJ-yGlG-YbUbqNq-TwTjjHkF2DDGnjbSqM8SXf9CyU4hytIxUVet8568cJ-90fu5Bec0Q-GB4SQc8nercLsMxgnAUcLyAD7D32oyGdX6A1K4y-_fBJGzwDlLHzsLsMlf6N9XhFMugknZp5PP8AGrItE2VF6Qi_e00Utu1Sbw7TnyrgpkEjDvV5U9iRU7g5ig77_6bpZZtCSfsa8If2NdF8es3.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@alexmorgantlv"><link rel="canonical" href="https://agentlint.alexmorgan.workers.dev/">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316171a'/%3E%3Cpath d='M10 7h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z' fill='%23f7f5f0'/%3E%3Cpath d='M13 12h6M13 15.5h6M13 19h3' stroke='%2316171a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
-:root{--paper:#f7f5f0;--ink:#16171a;--ink2:#4a4d55;--ink3:#8a8d95;--line:#e4e0d6;--bay:#2357ff;--sunset:#ff7a29}
+:root{
+  --paper:#f7f5f0;--paper2:#efece5;--card:#fff;--ink:#16171a;--ink2:#4a4d55;--ink3:#6f727a;--line:#e4e0d6;--line2:#d6d1c4;
+  --bay:#2357ff;--bay2:#1a44d6;--carmel:#1f9d6b;--sunset:#ff7a29;--port:#e5484d;
+  --r:14px;--ease:cubic-bezier(.16,1,.3,1);
+  --sh1:0 1px 2px rgba(22,23,26,.05),0 4px 12px -4px rgba(22,23,26,.08);
+  --sh2:0 2px 6px rgba(22,23,26,.04),0 24px 48px -24px rgba(22,23,26,.28);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
 *{box-sizing:border-box;margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1080px;margin:0 auto;padding:28px}
-.nav{display:flex;justify-content:space-between;align-items:center;font:600 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
-.nav a{color:inherit;text-decoration:none}
-h1{font-weight:800;font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.045em;margin:34px 0 12px}
-h1 s{color:var(--ink3);text-decoration-thickness:3px}
-.lede{color:var(--ink2);font-size:19px;max-width:640px}
-.g{display:grid;grid-template-columns:1fr 420px;gap:32px;margin-top:32px;align-items:start}
-@media(max-width:900px){.g{grid-template-columns:1fr}}
-textarea{width:100%;height:440px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;font:13px/1.55 "JetBrains Mono",monospace;resize:vertical;box-shadow:0 8px 24px -12px rgba(22,23,26,.12)}
-.opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:14px;color:var(--ink2)}
-select,input[type=number]{font:600 13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
-.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid transparent;font:600 14px Inter;cursor:pointer}
-.btn.p{background:var(--ink);color:var(--paper)}.btn.p:hover{background:var(--bay)}
-.btn.g2{background:transparent;border-color:#d3cec1}
-.rc{background:#fff;padding:26px 24px 30px;font:13px/1.5 "JetBrains Mono",monospace;color:#1b1b1b;position:relative;filter:drop-shadow(0 18px 30px rgba(22,23,26,.18));transform:rotate(.6deg)}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 Inter,-apple-system,BlinkMacSystemFont,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#2357ff26;color:var(--ink)}
+:focus-visible{outline:2px solid var(--bay);outline-offset:3px;border-radius:8px}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:#d6d1c4;border:3px solid var(--paper);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+code,kbd{font-family:var(--mono);font-size:.88em}
+.w{max-width:1160px;margin:0 auto;padding:0 32px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.gh{width:18px;height:18px;flex:none;fill:currentColor}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,245,240,.82);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.s{border-bottom-color:var(--line)}
+.nav .w{display:flex;align-items:center;height:60px;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em;text-decoration:none}
+.brand svg{width:26px;height:26px}
+.nav nav{display:flex;gap:24px;font-size:14px;color:var(--ink2)}
+.nav nav a{text-decoration:none;transition:color .2s}.nav nav a:hover{color:var(--ink)}
+.nav .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;font:600 14px Inter;text-decoration:none;border:1px solid var(--line2);background:var(--card);color:var(--ink);transition:background .2s,border-color .2s,transform .2s var(--ease);cursor:pointer}
+.pill:hover{border-color:var(--ink3)}
+.pill.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}.pill.dark:hover{background:#2a2c31}
+.pill .n{font:500 12.5px var(--mono);color:var(--ink3);padding-left:8px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums}
+@media(max-width:860px){.nav nav{display:none}}
+
+/* hero */
+.hero{padding:72px 0 96px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:72px;align-items:start}
+@media(max-width:980px){.hero .w{grid-template-columns:minmax(0,1fr);gap:56px}.rcol{position:static}}
+@media(max-width:560px){.w{padding:0 20px}.hero{padding:40px 0 72px}.bar{height:56px;padding:0 6px 0 16px}.bar .pre{display:none}.bar input{font-size:16px}.go{height:44px;width:44px;padding:0;justify-content:center}.go .gl{display:none}.lede{font-size:18px}section{padding:80px 0}.rc{transform:none;padding:26px 18px 30px}.price{flex-direction:column}.formula{padding:24px}.formula .res strong{font-size:32px}.rules{columns:1}.nav .w{gap:16px}}
+h1{font-weight:800;font-size:clamp(40px,5.6vw,74px);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--ink3)}
+.lede{font-size:21px;line-height:1.5;color:var(--ink2);margin-top:24px;max-width:34em;text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:600}
+
+/* scan bar */
+.scan{margin-top:40px}
+.bar{display:flex;align-items:center;gap:6px;height:64px;padding:0 8px 0 20px;background:var(--card);border:1px solid var(--line2);border-radius:999px;box-shadow:var(--sh1);transition:border-color .2s,box-shadow .3s var(--ease)}
+.bar:focus-within{border-color:var(--bay);box-shadow:0 0 0 4px #2357ff1f,var(--sh1)}
+.bar svg.gh{color:var(--ink3);width:20px;height:20px}
+.bar .pre{font:500 15px var(--mono);color:var(--ink3);padding-left:8px;white-space:nowrap}
+.bar input,.bar select{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:500 17px var(--mono);color:var(--ink);padding:0 4px}
+.bar input::placeholder{color:#a3a39b}
+.bar select{appearance:none;cursor:pointer}
+.go{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);font:600 16px Inter;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s var(--ease)}
+.go:hover{background:var(--bay)}.go:active{transform:scale(.97)}
+.go[disabled]{opacity:.5;cursor:progress}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px;font-size:14.5px;color:var(--ink3)}
+.sub a,.sub button{color:var(--ink2);font:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.sub a:hover,.sub button:hover{color:var(--ink);text-decoration-color:var(--ink3)}
+.sub .ok{display:inline-flex;align-items:center;gap:6px;color:var(--carmel);font-weight:600;text-decoration:none}
+.sub .ok i{width:7px;height:7px;border-radius:50%;background:var(--carmel);box-shadow:0 0 0 3px #1f9d6b26}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;align-items:center}
+.try span{font-size:13.5px;color:var(--ink3);margin-right:4px}
+.chip{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;font:500 13px var(--mono);color:var(--ink2);cursor:pointer;transition:all .2s}
+.chip:hover{background:var(--card);border-color:var(--line2);color:var(--ink)}
+.chip.more{border-style:dashed}.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.files:empty{display:none}
+.msg{margin-top:14px;font-size:14.5px;color:var(--ink2);min-height:1.5em;text-wrap:pretty}
+.msg.err{color:var(--port)}
+details.paste{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+details.paste summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink2)}
+details.paste summary::-webkit-details-marker{display:none}
+details.paste summary svg{transition:transform .3s var(--ease)}details[open].paste summary svg{transform:rotate(90deg)}
+textarea{display:block;width:100%;height:300px;margin-top:14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--card);padding:16px 18px;font:13px/1.6 var(--mono);color:var(--ink);resize:vertical;outline:0;transition:border-color .2s,box-shadow .3s}
+textarea:focus{border-color:var(--bay);box-shadow:0 0 0 4px #2357ff1f}
+textarea::placeholder{color:#a3a39b}
+
+/* receipt column */
+.rcol{position:sticky;top:84px}
+.rc{background:#fff;padding:30px 28px 34px;font:13px/1.55 var(--mono);color:#1b1b1b;position:relative;filter:drop-shadow(0 1px 1px rgba(22,23,26,.06)) drop-shadow(0 24px 32px rgba(22,23,26,.16));transform:rotate(.6deg);font-variant-numeric:tabular-nums;min-height:420px}
 .rc:before,.rc:after{content:"";position:absolute;left:0;right:0;height:12px;background:linear-gradient(-45deg,transparent 8px,#fff 0) 0 0/16px 12px,linear-gradient(45deg,transparent 8px,#fff 0) 0 0/16px 12px}
 .rc:before{top:-11px;transform:scaleY(-1)}.rc:after{bottom:-11px}
-.c{text-align:center}.b{font-weight:700}.big{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.l{display:flex;justify-content:space-between;gap:10px}.l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
-.bar{height:44px;margin:14px auto 6px;width:84%;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 12px)}
-.actions{display:flex;gap:8px;margin-top:26px;justify-content:center;flex-wrap:wrap}
-.foot{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:500 12px "JetBrains Mono",monospace;color:var(--ink3)}
-.foot a{color:inherit}
-.app{display:flex;gap:18px;align-items:center;margin-top:26px;max-width:none;padding:20px 22px;background:var(--ink);color:var(--paper)!important;border:1px solid var(--ink);border-radius:14px;box-shadow:0 8px 24px -12px rgba(22,23,26,.12);text-decoration:none;color:inherit;transition:.18s}
-.app:hover{transform:translateY(-2px);box-shadow:0 24px 48px -20px rgba(22,23,26,.22)}
-.app svg{width:38px;height:38px;flex:none;fill:var(--paper)}
-.app b{display:block;font-size:19px;letter-spacing:-.02em}.app small{display:block;color:#b4b6bc;font-size:14px;line-height:1.45}
-.app .go{margin-left:auto;flex:none;height:44px;padding:0 20px;border-radius:999px;background:var(--bay);color:#fff;font:700 15px Inter;display:flex;align-items:center;box-shadow:0 0 0 4px rgba(35,87,255,.25)}
-.app:hover .go{background:#fff;color:var(--ink)}
-.app .live{color:#4fd69c!important}
-.or{margin-top:14px;font:500 12.5px "JetBrains Mono",monospace;color:var(--ink3)}
-@media(max-width:700px){.app{flex-wrap:wrap}.app .go{margin-left:0}}
-.app .live{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--carmel);text-transform:uppercase;margin-bottom:2px}
-.app{cursor:default}.app:hover{transform:none}
-.app .go{border:0;cursor:pointer;text-decoration:none}
-.app select,.app input{height:44px;border-radius:12px;border:1px solid #3a3c42;background:#232428;color:#f2f1ed;font:500 14px "JetBrains Mono",monospace;padding:0 12px;min-width:0}
-.app select{flex:1;max-width:340px}.app input{width:220px}
-.app .mid{flex:1;min-width:0}
-.app .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
-.app a.sm{color:#9fb6ff;font:500 12.5px "JetBrains Mono",monospace;text-decoration:none}
-.files{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.files button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 12.5px "JetBrains Mono",monospace;cursor:pointer}
-.files button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.msg{margin-top:10px;font:500 13px "JetBrains Mono",monospace;color:var(--ink2)}
+.rc.print{animation:print 1.1s var(--ease) both}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:rotate(.6deg) translateY(-14px)}to{clip-path:inset(0 0 -40px 0);transform:rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.rc.print{animation:none}html{scroll-behavior:auto}}
+.rc .c{text-align:center}.rc .b{font-weight:700}.rc .big{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.rc .l{display:flex;justify-content:space-between;gap:12px}.rc .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc hr{border:0;border-top:1px dashed #bbb;margin:10px 0}
+.rc .bar{all:unset;display:block;height:44px;margin:14px auto 6px;width:84%;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 12px)}
+.rc .empty{color:#9a9a9a;text-align:center;padding-top:150px}
+.price{display:flex;gap:10px;margin-top:34px}
+.price label{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink3)}
+.price select,.price input{height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:0 12px;font:500 14px var(--mono);color:var(--ink);outline:0;width:100%}
+.price select:focus,.price input:focus{border-color:var(--bay)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acts .pill{justify-content:center;height:42px}
+.acts .pill.dark{grid-column:1/-1}
+
+/* sections */
+section{padding:112px 0;border-top:1px solid var(--line)}
+h2{font-weight:800;font-size:clamp(34px,4.4vw,54px);line-height:1.02;letter-spacing:-.04em;text-wrap:balance;max-width:15em}
+.h2p{font-size:19px;color:var(--ink2);margin-top:18px;max-width:38em;text-wrap:pretty}
+
+/* leaderboard */
+.lb{margin-top:56px;border-top:1px solid var(--ink)}
+.lr{display:grid;grid-template-columns:44px minmax(0,1.4fr) minmax(0,1fr) 96px 110px 64px;gap:20px;align-items:center;padding:18px 8px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s;font-variant-numeric:tabular-nums}
+.lr:hover{background:var(--card)}
+.lr.h{cursor:default;padding:12px 8px;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:.02em}.lr.h:hover{background:none}
+.lr .k{font:500 14px var(--mono);color:var(--ink3)}
+.lr .rp{font-weight:600;font-size:17px;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .rp small{display:block;font:400 12.5px var(--mono);color:var(--ink3);letter-spacing:0;margin-top:2px}
+.lr .m{height:6px;background:var(--paper2);border-radius:99px;overflow:hidden}.lr .m i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.lr .t{font:500 14px var(--mono);text-align:right}
+.lr .d{font:700 17px var(--mono);text-align:right}
+.lr .s{font:700 13px var(--mono);text-align:right}
+.lr .s b{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:26px;border-radius:7px;padding:0 6px}
+.s1 b{background:#e5484d1a;color:#c4282d}.s2 b{background:#ff7a291f;color:#b84f0b}.s3 b{background:#1f9d6b1a;color:#167a52}
+.lbn{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:13.5px;color:var(--ink3)}
+@media(max-width:760px){.lr{grid-template-columns:28px minmax(0,1fr) 90px 52px}.lr .m,.lr .t{display:none}}
+
+/* ways */
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:56px;border-top:1px solid var(--ink)}
+.way{padding:32px 32px 8px 0}.way+.way{padding-left:32px;border-left:1px solid var(--line)}
+@media(max-width:900px){.ways{grid-template-columns:1fr}.way+.way{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+.way h3{font-size:22px;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:10px}
+.way p{color:var(--ink2);margin-top:10px;font-size:16px;text-wrap:pretty}
+.way .lnk{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-weight:600;font-size:15px;color:var(--bay);text-decoration:none}
+.way .lnk:hover{text-decoration:underline}
+.term{margin-top:20px;background:var(--ink);color:#e9e7e1;border-radius:12px;padding:18px 18px;font:12px/1.8 var(--mono);position:relative;white-space:pre;overflow-x:auto;height:178px}
+.term .pr{color:#7c818c}.term .ok{color:#5fd8a0}.term .wa{color:#ffb27a}.term .er{color:#ff8a8d}.term .dim{color:#7c818c}
+.copy{position:absolute;top:10px;right:10px;height:28px;padding:0 10px;border-radius:7px;border:1px solid #3a3c42;background:#232428;color:#c9c7c1;font:500 12px Inter;cursor:pointer;transition:background .2s}
+.copy:hover{background:#2f3136;color:#fff}
+.check{margin-top:20px;background:var(--card);border:1px solid var(--line2);border-radius:12px;font-size:14px;overflow:hidden;box-shadow:var(--sh1)}
+.check .row{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.check .row+.row{border-top:1px solid var(--line)}
+.check .x{width:18px;height:18px;border-radius:50%;background:var(--port);display:grid;place-items:center;flex:none}.check .x.okk{background:var(--carmel)}
+.check .x svg{width:10px;height:10px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round}
+.check .row{height:58px}.check b{font-weight:600;display:block;font-size:14px;line-height:1.3}.check small{display:block;color:var(--ink3);font-size:12.5px;white-space:nowrap}.check .st{margin-left:auto;font:600 12px Inter;padding:3px 9px;border-radius:99px}.check .st.er{background:#e5484d14;color:#c4282d}.check .st.okt{background:#1f9d6b14;color:#167a52}.check .foot{height:44px;background:var(--paper);font:500 12.5px var(--mono);color:var(--ink2)}.check .foot .dim{margin-left:auto;color:var(--ink3)}
+
+.stub{margin-top:20px;background:#fff;height:178px;padding:16px 18px;font:12px/1.75 var(--mono);color:#1b1b1b;border-radius:3px;box-shadow:var(--sh1);font-variant-numeric:tabular-nums;transform:rotate(-.5deg)}.stub .sc{text-align:center;font-weight:700;border-bottom:1px dashed #bbb;padding-bottom:6px;margin-bottom:6px}.stub .sl{display:flex;justify-content:space-between}.stub .tot{font-weight:700;border-top:1px dashed #bbb;margin-top:6px;padding-top:6px}
+/* math */
+.math{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+@media(max-width:900px){.math{grid-template-columns:1fr;gap:40px}}
+.formula{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:32px;box-shadow:var(--sh1);font-variant-numeric:tabular-nums}
+.formula .eq{font:500 15px/2 var(--mono);color:var(--ink2)}.formula .eq b{color:var(--ink);font-weight:700}
+.formula .res{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.formula .res span{font-size:14px;color:var(--ink3)}.formula .res strong{font:800 40px Inter;letter-spacing:-.04em}
+.fine{margin-top:18px;font-size:14px;color:var(--ink3);text-wrap:pretty}
+.rules{columns:2;column-gap:28px;margin-top:28px;padding:0;list-style:none}
+.rules li{break-inside:avoid;display:flex;flex-direction:column;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink2);line-height:1.4}
+.rules li code{color:var(--ink);font-weight:500;font-size:13px;margin-bottom:2px}
+
+/* oss */
+.oss{background:var(--ink);color:#eceae4;border-top:0}
+.oss h2{color:#fff}.oss .h2p{color:#a9abb2}
+.ossg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px;align-items:end}
+@media(max-width:900px){.ossg{grid-template-columns:1fr;gap:40px}}
+.oss .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.oss .pill{background:transparent;border-color:#3a3c42;color:#eceae4}.oss .pill:hover{border-color:#8a8d95}
+.oss .pill.dark{background:#fff;color:var(--ink);border-color:#fff}.oss .pill.dark:hover{background:#e9e7e1}
+.oss .pill .n{border-left-color:#d6d1c4;color:var(--ink3)}
+.repo{border:1px solid #2e3035;border-radius:16px;padding:8px 0;font-size:14.5px}
+.repo a{display:flex;align-items:center;gap:14px;padding:14px 22px;text-decoration:none;color:#d8d6d0;transition:background .2s}
+.repo a:hover{background:#1f2024}
+.repo a span{font-family:var(--mono);font-size:13.5px;color:#fff;min-width:140px}
+.repo a em{font-style:normal;color:#8a8d95;margin-left:auto}
+
+/* faq */
+.faq{max-width:820px;margin-top:48px;border-top:1px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-size:19px;font-weight:600;letter-spacing:-.015em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{transition:transform .35s var(--ease);color:var(--ink3)}
+.faq details[open] summary svg{transform:rotate(45deg)}
+.faq details p{padding:0 0 24px;color:var(--ink2);max-width:40em;text-wrap:pretty}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:56px 0 48px;font-size:14px;color:var(--ink3)}
+.fg{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
+@media(max-width:760px){.fg{grid-template-columns:1fr 1fr}}
+footer h4{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px}
+footer ul{list-style:none;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px}
 </style><script defer src="https://analytics.pomegra.io/script.js" data-website-id="847b6cb7-003d-412e-ad70-33bc4c905338" data-exclude-hash="true" data-exclude-search="true" data-domains="alexmorgan-ai.github.io,agentlint.alexmorgan.workers.dev,agentlint-app.alexmorgan.workers.dev,factory.alexmorgan.workers.dev"></script>
 <script>function gtag(t,n,p){if(t==="event"&&window.umami)umami.track(n,p)}</script>
-</head><body><div class="wrap">
-<div class="nav"><span>agentlint · runs locally</span><a href="/lint/">plain linter →</a></div>
-<h1>Your CLAUDE.md has a <s>personality</s> receipt.</h1>
-<p class="lede">Paste your agent instructions. We itemize what they cost you per year, line by line. "Follow best practices" is not free. Nothing leaves your browser.</p>
-<div class="app" id="app"></div>
-<div class="files" id="files"></div><p class="msg" id="msg"></p>
-<p class="or" id="or">or paste a file below ↓</p>
-<div class="g">
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ghs" viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="lnk" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></symbol>
+<symbol id="li" viewBox="0 0 24 24"><path d="M5 9v10M5 5v.5M10 19v-6a3 3 0 0 1 6 0v6M10 9v10"/></symbol>
+<symbol id="term" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M12 16h7"/><rect x="2" y="3" width="20" height="18" rx="3"/></symbol>
+<symbol id="pr" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4M13 3.5 10.5 6 13 8.5"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+</defs></svg>
+
+<header class="nav" id="nav"><div class="w">
+  <a class="brand" href="/" aria-label="agentlint home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#16171a"/><path d="M10 7h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z" fill="#f7f5f0"/><path d="M13 12h6M13 15.5h6M13 19h3" stroke="#16171a" stroke-width="1.6" stroke-linecap="round"/></svg>agentlint</a>
+  <nav><a href="#leaderboard">Leaderboard</a><a href="#use">CLI &amp; GitHub App</a><a href="#math">How it's priced</a><a href="#faq">FAQ</a></nav>
+  <span class="sp"></span>
+  <a class="pill" href="https://github.com/alexmorgan-ai/agentlint" id="star-nav"><svg class="gh"><use href="#ghs"/></svg>Star<span class="n" id="stars">GitHub</span></a>
+</div></header>
+
+<main>
+<div class="hero"><div class="w">
   <div>
-    <textarea id="t" spellcheck="false" placeholder="# CLAUDE.md&#10;paste the whole thing. we've seen worse. probably."></textarea>
-    <div class="opts">
-      <label>model <select id="m">
-        <option value="3">Sonnet-class · $3/M in</option>
-        <option value="15">Opus-class · $15/M in</option>
-        <option value="1.25">GPT-mini-class · $1.25/M in</option>
+    <h1 id="wbt">Your CLAUDE.md<br>has a receipt.</h1>
+    <p class="lede">Your coding agent rereads its instructions on <b>every single request</b>. agentlint prices them line by line, per year, and flags the rules that cost money and do nothing. Open source, runs in your browser.</p>
+    <div class="scan">
+      <div id="app"></div>
+      <div class="sub" id="or"></div>
+      <div class="try" id="try"><span>Try</span></div>
+      <div class="files" id="files"></div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <details class="paste" id="pastebox">
+        <summary><svg class="i"><use href="#chev"/></svg>Or paste a file</summary>
+        <textarea id="t" spellcheck="false" aria-label="agent instructions" placeholder="# CLAUDE.md&#10;paste the whole thing. we've seen worse. probably."></textarea>
+        <div class="sub"><button id="ex" type="button">Load a cursed example</button></div>
+      </details>
+    </div>
+  </div>
+  <div class="rcol">
+    <div class="rc" id="rc"><div class="empty">pick a repo or paste a file.<br>the cashier is waiting.</div></div>
+    <div class="price">
+      <label>Model<select id="m">
+        <option value="3">Sonnet-class · $3 / M</option>
+        <option value="15">Opus-class · $15 / M</option>
+        <option value="1.25">Mini-class · $1.25 / M</option>
       </select></label>
-      <label>requests/day <input id="r" type="number" value="300" min="1" style="width:90px"></label>
-      <button class="btn g2" id="ex">load a cursed example</button>
+      <label>Requests / day<input id="r" type="number" value="300" min="1" inputmode="numeric"></label>
+    </div>
+    <div class="acts">
+      <button class="pill dark" id="dl"><svg class="i"><use href="#dl"/></svg>Download receipt</button>
+      <button class="pill" id="sh"><svg class="i"><use href="#x"/></svg>Post on X</button>
+      <button class="pill" id="li"><svg class="i"><use href="#li"/></svg>LinkedIn</button>
+      <button class="pill" id="cp" style="grid-column:1/-1"><svg class="i"><use href="#lnk"/></svg><span>Copy share link</span></button>
     </div>
   </div>
+</div></div>
+
+<section id="leaderboard"><div class="w">
+  <h2>The most expensive agent instructions on GitHub.</h2>
+  <p class="h2p">Root CLAUDE.md and AGENTS.md files from 70 popular repos, priced per developer per year. Click any row to print its full receipt.</p>
+  <div class="lb" id="lb">
+    <div class="lr h"><span>#</span><span>Repository</span><span>Size</span><span style="text-align:right">Tokens</span><span style="text-align:right">Per year</span><span style="text-align:right">Score</span></div>
+  </div>
+  <div class="lbn"><span>Scanned December 2026 · default branch · $3 / M input · 300 requests a day · no caching.</span><a href="https://github.com/alexmorgan-ai/agentlint/blob/main/scripts/leaderboard.mjs">Reproduce it →</a></div>
+</div></section>
+
+<section id="use"><div class="w">
+  <h2>Same rules, three places.</h2>
+  <p class="h2p">One open-source linter. Use it here, in your terminal, or as a check on every pull request.</p>
+  <div class="ways">
+    <div class="way">
+      <h3><svg class="i"><use href="#globe"/></svg>In the browser</h3>
+      <p>This page. Public repos need no login. Private ones go through a read-only GitHub connection that lives in this tab only.</p>
+      <div class="stub"><div class="sc">CONTEXT WINDOW MART</div><div class="sl"><span>AGENTS.md, 534 lines</span><span>$2,528</span></div><div class="sl"><span>testing</span><span>$106</span></div><div class="sl"><span>writing tests</span><span>$248</span></div><div class="sl"><span>always/never combo</span><span>$27.92</span></div><div class="sl tot"><span>TOTAL / YEAR</span><span>$2,528</span></div></div>
+      <a class="lnk" href="#top" onclick="window.scrollTo({top:0});document.getElementById('pub')?.focus();return false">Scan a repo <svg class="i"><use href="#arr"/></svg></a>
+    </div>
+    <div class="way">
+      <h3><svg class="i"><use href="#term"/></svg>In your terminal</h3>
+      <p>Zero install. Finds the agent files in the current folder and prints every issue with its line. <code>--json</code> for scripts and CI.</p>
+      <div class="term"><button class="copy" data-copy="npx agentfile-lint">Copy</button><span class="pr">$</span> npx agentfile-lint
+
+CLAUDE.md  <span class="wa">71/100</span>  <span class="dim">~35 tok</span>
+  <span class="er">✖ L4</span> always vs never any  <span class="dim">conflict</span>
+  <span class="wa">▲ L3</span> "clean code"         <span class="dim">vague</span>
+  <span class="wa">▲</span>    no build/test cmd    <span class="dim">too-short</span></div>
+      <a class="lnk" href="https://www.npmjs.com/package/agentfile-lint">agentfile-lint on npm <svg class="i"><use href="#arr"/></svg></a>
+    </div>
+    <div class="way">
+      <h3><svg class="i"><use href="#pr"/></svg>On every pull request</h3>
+      <p>The agentlint-check GitHub App lints agent files at the PR's commit and annotates the exact lines. Stateless: nothing is stored.</p>
+      <div class="check">
+        <div class="row"><span class="x"><svg><use href="#x"/></svg></span><span><b>agentlint</b><small>CLAUDE.md · 53/100 · 7 notes</small></span><span class="st er">Failed</span></div>
+        <div class="row"><span class="x okk"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.5l4.5-5"/></svg></span><span><b>agentlint</b><small>CLAUDE.md · 100/100</small></span><span class="st okt">Passed</span></div>
+        <div class="row foot"><svg class="i"><use href="#pr"/></svg>Make CLAUDE.md concrete <span class="dim">#1</span></div>
+      </div>
+      <a class="lnk" href="https://github.com/apps/agentlint-check">Install the App <svg class="i"><use href="#arr"/></svg></a>
+    </div>
+  </div>
+</div></section>
+
+<section id="math"><div class="w math">
   <div>
-    <div class="rc" id="rc"><div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div></div>
-    <div class="actions">
-      <button class="btn p" id="dl">Download receipt</button>
-      <button class="btn g2" id="sh">Post on X</button>
-      <button class="btn g2" id="li">LinkedIn</button>
-      <button class="btn g2" id="cp">Copy link</button>
+    <h2>Napkin math, out loud.</h2>
+    <p class="h2p">No black box. The price is the file's tokens times what you pay per token, times how often your agent reads it. Change the model and request count next to the receipt and every line reprices.</p>
+    <ul class="rules">
+      <li><code>conflict</code>"always" and "never" on the same thing</li>
+      <li><code>vague</code>"best practices", "clean code", vibes</li>
+      <li><code>too-long</code>past the point agents stop listening</li>
+      <li><code>secret</code>API keys that should not be there</li>
+      <li><code>duplicate</code>the same rule, twice</li>
+      <li><code>shouting</code>IMPORTANT, CRITICAL, MUST</li>
+      <li><code>no-commands</code>no build or test command</li>
+      <li><code>external-link</code>links the agent won't open</li>
+    </ul>
+    <p class="fine">13 rules in total, each a few lines of plain JavaScript in <a href="https://github.com/alexmorgan-ai/agentlint/blob/main/src/lint.js">src/lint.js</a>.</p>
+  </div>
+  <div class="formula">
+    <div class="eq"><b>7,695</b> tokens <span style="color:var(--ink3)">next.js AGENTS.md</span><br>× <b>$3</b> per million input tokens<br>× <b>300</b> requests a day<br>× <b>365</b> days</div>
+    <div class="res"><span>per developer, per year</span><strong>$2,528</strong></div>
+    <p class="fine">List input price with no prompt caching. With caching the real bill is lower, but the context window cost isn't: those tokens still crowd out your code on every turn.</p>
+  </div>
+</div></section>
+
+<section class="oss"><div class="w ossg">
+  <div>
+    <h2>Open source. MIT. Steal the rules.</h2>
+    <p class="h2p">Everything on this page is on GitHub: the linter, this site, the share cards, and the GitHub App. Found a rule your agent keeps ignoring? Open an issue, or better, a PR.</p>
+    <div class="row">
+      <a class="pill dark" href="https://github.com/alexmorgan-ai/agentlint"><svg class="i" style="fill:currentColor;stroke:none"><use href="#star"/></svg>Star on GitHub<span class="n" id="stars2">agentlint</span></a>
+      <a class="pill" href="https://github.com/alexmorgan-ai/agentlint/issues/new?title=Rule%20idea%3A%20&labels=rule">Suggest a rule</a>
     </div>
   </div>
-</div>
-<div class="foot"><span>prices are list input prices, no caching, napkin math. the judgement is free.</span><span>by <a href="https://alexmorgan-ai.github.io">Alex Morgan</a> · <a href="https://github.com/alexmorgan-ai/agentlint">source</a></span></div>
-</div>
+  <div class="repo">
+    <a href="https://github.com/alexmorgan-ai/agentlint/blob/main/src/lint.js"><span>src/lint.js</span>the 13 rules<em>→</em></a>
+    <a href="https://github.com/alexmorgan-ai/agentlint/tree/main/web"><span>web/</span>this page and the receipt<em>→</em></a>
+    <a href="https://github.com/alexmorgan-ai/agentlint/tree/main/app"><span>app/</span>the GitHub App worker<em>→</em></a>
+    <a href="https://www.npmjs.com/package/agentfile-lint"><span>npm</span>agentfile-lint<em>→</em></a>
+    <a href="https://github.com/alexmorgan-ai/agentlint/blob/main/LICENSE"><span>LICENSE</span>MIT<em>→</em></a>
+  </div>
+</div></section>
+
+<section id="faq"><div class="w">
+  <h2>Questions.</h2>
+  <div class="faq">
+    <details><summary>Does my code leave the browser?<svg class="i"><use href="#plus"/></svg></summary><p>No. Files are fetched straight from GitHub into this tab and linted here. Share links carry only scores and section sizes, never the file itself. A private repo connection is read-only and stays in this tab's session storage.</p></details>
+    <details><summary>Is the dollar figure real?<svg class="i"><use href="#plus"/></svg></summary><p>It's honest napkin math: list input price, your request count, no caching. Prompt caching cuts the bill a lot. The point is the order of magnitude, and that every token here is a token not spent on your actual code.</p></details>
+    <details><summary>Which files does it find?<svg class="i"><use href="#plus"/></svg></summary><p>CLAUDE.md, CLAUDE.local.md, AGENTS.md, GEMINI.md, .cursorrules, .windsurfrules, CONVENTIONS.md, .github/copilot-instructions.md, .cursor/rules/*.mdc and .claude/commands or agents. Root files and nested ones, anywhere in the repo.</p></details>
+    <details><summary>How long should a CLAUDE.md be?<svg class="i"><use href="#plus"/></svg></summary><p>Short enough that every line earns its place. Commands, a map of the repo, and the handful of rules your agent actually breaks. Push long docs into files it can open on demand.</p></details>
+    <details><summary>Who made this?<svg class="i"><use href="#plus"/></svg></summary><p><a href="https://alexmorgan-ai.github.io">Alex Morgan</a>, DevRel at <a href="https://ai-tldr.dev">AI/TLDR</a>. Built after our own CLAUDE.md quietly grew to 6k tokens.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <div class="fg">
+    <div><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#16171a"/><path d="M10 7h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z" fill="#f7f5f0"/><path d="M13 12h6M13 15.5h6M13 19h3" stroke="#16171a" stroke-width="1.6" stroke-linecap="round"/></svg>agentlint</a><p style="margin-top:12px;max-width:22em">A receipt and a linter for the instructions you give coding agents.</p></div>
+    <div><h4>Product</h4><ul><li><a href="/">Receipt</a></li><li><a href="/lint/">Plain linter</a></li><li><a href="https://www.npmjs.com/package/agentfile-lint">CLI</a></li><li><a href="https://github.com/apps/agentlint-check">GitHub App</a></li></ul></div>
+    <div><h4>Open source</h4><ul><li><a href="https://github.com/alexmorgan-ai/agentlint">GitHub</a></li><li><a href="https://github.com/alexmorgan-ai/agentlint/issues">Issues</a></li><li><a href="https://github.com/alexmorgan-ai/agentlint/blob/main/README.md">Docs</a></li><li><a href="https://github.com/alexmorgan-ai/agentlint/blob/main/LICENSE">MIT License</a></li></ul></div>
+    <div><h4>Alex Morgan</h4><ul><li><a href="https://alexmorgan-ai.github.io">Website</a></li><li><a href="https://x.com/alexmorgantlv">X</a></li><li><a href="https://bsky.app/profile/alexmorgan-ai.bsky.social">Bluesky</a></li><li><a href="https://ai-tldr.dev">AI/TLDR</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© 2026 Alex Morgan · MIT</span><span>Prices are list input prices. The judgement is free.</span></div>
+</div></footer>
 <script type="module">
 import { lint, approxTokens } from "./lint.js";
 const $ = (id) => document.getElementById(id);
@@ -113,7 +387,7 @@ const quips = {
 const verdicts = [[90, "A clean file. suspicious. who hurt you?"], [75, "pretty good. your agent mostly likes you."], [55, "your agent reads this every request. it is tired."], [35, "this is a novel. your agent didn't ask for a novel."], [0, "your agent called. it wants a divorce."]];
 const money = (x) => "$" + (x >= 100 ? Math.round(x).toLocaleString("en-US") : x.toFixed(2));
 let last = null;
-let S = null, META = null;
+let S = null, META = null, lastPrinted = null, AUTO = false;
 function summarize(text) {
   const x = lint(text), lines = text.split(/\r?\n/), seen = new Set(), i = [];
   for (const it of x.issues) {
@@ -138,7 +412,7 @@ function sections(lines) {
 function build() {
   const text = $("t").value;
   if (text.trim()) { S = summarize(text); if (!META?.scan) META = null; }
-  else if (!META) { $("rc").innerHTML = '<div class="c" style="color:#999">paste something.<br>the cashier is waiting.</div>'; last = null; return; }
+  else if (!META) { $("rc").innerHTML = '<div class="empty">pick a repo or paste a file.<br>the cashier is waiting.</div>'; last = null; return; }
   render();
 }
 function secHtml(sec, perTok, L, esc) {
@@ -165,6 +439,7 @@ function render() {
   last = { x, total, waste, items, v, no, rpd };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const L = (a, b, cls = "") => `<div class="l ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  if (S !== lastPrinted && document.activeElement !== $("t")) { lastPrinted = S; const r = $("rc"); r.classList.remove("print"); void r.offsetWidth; r.classList.add("print"); }
   $("rc").innerHTML =
     `<div class="c b big">CONTEXT WINDOW MART</div><div class="c">est. 2023 · open 24/7 · no refunds</div><hr>` +
     L(`ORDER #${no}`, META?.d || new Date().toISOString().slice(0, 10)) + L("CASHIER", "your coding agent") +
@@ -197,7 +472,7 @@ async function fromHash() {
     S = { s: +j.s, t: +j.t, l: +j.l, i: (j.i || []).slice(0, 200).map(([r, l, t]) => [String(r).slice(0, 30), +l || 0, +t || 0]), x: (j.x || []).slice(0, 200).map(([n, t]) => [String(n).slice(0, 40), +t || 0]) };
     META = { f: String(j.f || "CLAUDE.md").slice(0, 60), repo: j.r ? String(j.r).slice(0, 80) : "", sha: j.c ? String(j.c).replace(/[^0-9a-f]/gi, "").slice(0, 40) : "", d: j.d ? String(j.d).slice(0, 10) : "" };
     $("t").placeholder = `receipt for ${META.f}${META.repo ? " in " + META.repo : ""} from your GitHub check.\npaste the file here to dig into it line by line.`;
-    const h = document.querySelector("h1"); if (h && META.repo) h.innerHTML = `${META.repo.split("/").pop()}'s ${META.f} has a receipt.`;
+    const h = $("wbt"); if (h && META.repo) h.innerHTML = `${META.repo.split("/").pop()}'s ${META.f} has a receipt.`;
     window.gtag&&gtag("event","receipt_from_check",{});
     render();
     return true;
@@ -220,25 +495,23 @@ const api = async (path, raw) => {
   return r;
 };
 const msg = (t) => { $("msg").textContent = t || ""; };
+const cleanRepo = (v) => (v || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "").split("/").slice(0, 2).join("/");
 async function drawApp() {
   const el = $("app");
   if (!tok()) {
-    el.innerHTML = `${GH_ICON}<div class="mid"><div class="live">● free · read-only · nothing stored</div><b>Scan your repo</b><small>Connect GitHub, pick a repo, we find CLAUDE.md / AGENTS.md / .cursorrules in the root and print the receipt.</small></div>
-      <div class="ctl"><a class="go" href="${APP}/login" onclick="window.gtag&&gtag('event','github_connect')">Connect GitHub →</a></div>`;
-    el.insertAdjacentHTML("beforeend", "");
-    $("or").innerHTML = `or a public repo: <input id="pub" placeholder="owner/repo" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:500 13px JetBrains Mono,monospace;width:220px"> <button class="btn g2" id="pubgo" style="height:32px">scan</button> · or paste a file below ↓`;
-    $("pubgo").onclick = () => scan(($("pub").value || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""));
-    $("pub").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pubgo").click(); });
+    el.innerHTML = `<form class="bar" id="pubf" autocomplete="off"><svg class="gh"><use href="#ghs"/></svg><span class="pre">github.com/</span><input id="pub" placeholder="owner/repo" aria-label="GitHub repository" spellcheck="false" autocapitalize="off"><button class="go" id="pubgo" type="submit" aria-label="Print receipt"><span class="gl">Print receipt</span><svg class="i"><use href="#arr"/></svg></button></form>`;
+    $("or").innerHTML = `<span>Public repos, no login.</span><a href="${APP}/login" onclick="window.gtag&&gtag('event','github_connect')">Private repo? Connect GitHub</a><span>read-only · nothing stored</span>`;
+    $("pubf").onsubmit = (e) => { e.preventDefault(); scan(cleanRepo($("pub").value)); };
+    $("pubgo").onclick = (e) => { e.preventDefault(); scan(cleanRepo($("pub").value)); };
     return;
   }
-  el.innerHTML = `${GH_ICON}<div class="mid"><div class="live" id="who">● connected</div><b>Pick a repo</b><small>Only repos you gave agentlint-check access to. <a class="sm" href="https://github.com/apps/agentlint-check/installations/new">+ add repos</a> · <a class="sm" href="#" id="out">disconnect</a></small></div>
-    <div class="ctl"><select id="repo"><option>loading repos…</option></select><button class="go" id="scan">Print receipt →</button></div>`;
+  el.innerHTML = `<form class="bar" id="repof"><svg class="gh"><use href="#ghs"/></svg><select id="repo" aria-label="repository"><option>loading repos…</option></select><button class="go" id="scan" type="submit" aria-label="Print receipt"><span class="gl">Print receipt</span><svg class="i"><use href="#arr"/></svg></button></form>`;
+  $("or").innerHTML = `<span class="ok" id="who"><i></i>Connected</span><a href="https://github.com/apps/agentlint-check/installations/new">Add repos</a><button id="out" type="button">Disconnect</button>`;
   $("out").onclick = (e) => { e.preventDefault(); sessionStorage.removeItem("gh"); drawApp(); };
-  $("scan").onclick = () => scan($("repo").value);
-  $("or").textContent = "or paste a file below ↓";
+  $("repof").onsubmit = (e) => { e.preventDefault(); scan($("repo").value); };
   try {
     const me = await (await api("/user")).json();
-    $("who").textContent = "● connected as @" + me.login;
+    $("who").innerHTML = "<i></i>Connected as @" + me.login;
     const inst = (await (await api("/user/installations?per_page=100")).json()).installations || [];
     const repos = [];
     for (const i of inst) {
@@ -251,7 +524,7 @@ async function drawApp() {
     repos.sort((a, b) => a.localeCompare(b));
     if (!repos.length) {
       $("repo").innerHTML = "<option>no repos yet</option>";
-      $("scan").outerHTML = `<a class="go" href="https://github.com/apps/agentlint-check/installations/new">Choose repos →</a>`;
+      $("scan").outerHTML = `<a class="go" href="https://github.com/apps/agentlint-check/installations/new">Choose repos<svg class="i"><use href="#arr"/></svg></a>`;
       return;
     }
     $("repo").innerHTML = repos.map((r) => `<option>${r}</option>`).join("");
@@ -262,6 +535,9 @@ let found = [];
 async function scan(repo) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || "")) return msg("that doesn't look like owner/repo");
   localStorage.setItem("lastRepo", repo);
+  const auto = AUTO;
+  if ($("pub")) $("pub").value = repo;
+  document.querySelectorAll("#try .chip").forEach((c) => c.classList.toggle("on", c.dataset.r === repo));
   msg(`looking for agent files in ${repo}…`); $("files").innerHTML = ""; found = [];
   try {
     // public repos without login: file contents come from raw.githubusercontent.com (no API quota),
@@ -291,12 +567,17 @@ async function scan(repo) {
     if (!tok() && treeStatus === 404 && !res.some(Boolean)) return msg(`can't see ${repo}. private? connect GitHub above`);
     found = res.filter(Boolean);
     if (!found.length) { msg(`no CLAUDE.md / AGENTS.md / .cursorrules anywhere in ${repo}. your agent is flying blind, which is cheaper at least`); return; }
-    $("files").innerHTML = found.map(([f], k) => `<button data-k="${k}">${f}</button>`).join("");
+    $("files").innerHTML = found.map(([f], k) => `<button class="chip" data-k="${k}">${f}</button>`).join("");
     $("files").querySelectorAll("button").forEach((b) => (b.onclick = () => pickFile(repo, +b.dataset.k)));
+    if (found.length > 6) {
+      $("files").querySelectorAll("button").forEach((b, k) => { if (k >= 5) b.hidden = true; });
+      $("files").insertAdjacentHTML("beforeend", `<button class="chip more" type="button">+${found.length - 5} more</button>`);
+      $("files").querySelector(".more").onclick = (e) => { $("files").querySelectorAll("button[hidden]").forEach((b) => (b.hidden = false)); e.target.remove(); };
+    }
     const allTok = found.reduce((a, [, t]) => a + approxTokens(t), 0);
     msg(`${found.length} agent file${found.length > 1 ? "s" : ""} on ${default_branch}, ~${allTok.toLocaleString()} tokens total. root ones load on every request, nested ones when the agent works in that folder`);
     pickFile(repo, 0);
-    $("rc").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!auto && matchMedia("(max-width:980px)").matches) $("rc").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) { msg(e.message); }
 }
 function pickFile(repo, k) {
@@ -305,7 +586,7 @@ function pickFile(repo, k) {
   $("files").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
   META = { f, repo, scan: true };
   $("t").value = text;
-  const h = document.querySelector("h1"); if (h) h.innerHTML = `${repo.split("/").pop()}'s ${f} has a receipt.`;
+  const h = $("wbt"); if (h && !AUTO) h.innerHTML = `${repo.split("/").pop()}'s ${f} has a receipt.`; AUTO = false;
   build();
 }
 (function initConnect() {
@@ -374,6 +655,27 @@ $("cp").onclick = async () => {
   window.gtag && gtag("event", "receipt_share", { to: "link", score: last.x.score });
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: shareText(), url: u }); return; } catch {} }
   await navigator.clipboard.writeText(u);
-  $("cp").textContent = "Copied ✓"; setTimeout(() => ($("cp").textContent = "Copy link"), 1800);
+  const sp = $("cp").querySelector("span"); sp.textContent = "Copied"; setTimeout(() => (sp.textContent = "Copy share link"), 1800);
 };
+
+// ---------- page chrome ----------
+const LB = [["modelcontextprotocol/servers", "AGENTS.md", 14083, 28, 4626], ["anthropics/anthropic-sdk-python", "CLAUDE.md", 7987, 10, 2624], ["vercel/next.js", "AGENTS.md", 7695, 5, 2528], ["appwrite/appwrite", "AGENTS.md", 7390, 55, 2428], ["PostHog/posthog", "CLAUDE.md", 7280, 55, 2391], ["n8n-io/n8n", "AGENTS.md", 6601, 25, 2168], ["apache/airflow", "AGENTS.md", 6352, 40, 2087], ["langchain-ai/langchain", "AGENTS.md", 5399, 61, 1774], ["medusajs/medusa", "AGENTS.md", 5106, 58, 1677], ["anomalyco/opencode", "AGENTS.md", 4897, 66, 1609]];
+(() => {
+  const mx = LB[0][2], esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  $("lb").insertAdjacentHTML("beforeend", LB.map(([r, f, t, s, d], i) =>
+    `<div class="lr" role="button" tabindex="0" data-r="${esc(r)}" aria-label="Print receipt for ${esc(r)}"><span class="k">${String(i + 1).padStart(2, "0")}</span><span class="rp">${esc(r)}<small>${esc(f)}</small></span><span class="m"><i style="width:${(t / mx * 100).toFixed(1)}%"></i></span><span class="t">${t.toLocaleString("en-US")}</span><span class="d">$${d.toLocaleString("en-US")}</span><span class="s ${s < 40 ? "s1" : s < 70 ? "s2" : "s3"}"><b>${s}</b></span></div>`).join(""));
+  const go = (r) => { window.gtag && gtag("event", "leaderboard_click", { repo: r }); window.scrollTo({ top: 0, behavior: "smooth" }); scan(r); };
+  $("lb").querySelectorAll(".lr[data-r]").forEach((el) => { el.onclick = () => go(el.dataset.r); el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(el.dataset.r); } }; });
+  for (const r of ["vercel/next.js", "modelcontextprotocol/servers", "PostHog/posthog"])
+    $("try").insertAdjacentHTML("beforeend", `<button class="chip" type="button" data-r="${r}">${r}</button>`);
+  $("try").querySelectorAll(".chip").forEach((c) => (c.onclick = () => scan(c.dataset.r)));
+  document.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1600); }));
+  const nav = $("nav"); const onS = () => nav.classList.toggle("s", scrollY > 8); addEventListener("scroll", onS, { passive: true }); onS();
+  fetch("https://api.github.com/repos/alexmorgan-ai/agentlint").then((r) => r.ok && r.json()).then((j) => {
+    if (!j) return; const n = j.stargazers_count; const s = n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
+    if (n > 0) { $("stars").textContent = s; $("stars2").textContent = s; } else { $("stars").remove(); $("stars2").remove(); }
+  }).catch(() => {});
+  // the receipt is the product: never show an empty one on first visit
+  setTimeout(() => { if (!last && !location.hash) { AUTO = true; scan("vercel/next.js"); } }, 400);
+})();
 </script></body></html>
